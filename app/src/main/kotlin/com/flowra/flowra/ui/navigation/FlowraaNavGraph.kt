@@ -20,6 +20,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.flowra.flowra.data.preferences.SettingsManager
 import com.flowra.flowra.ui.components.AppFooter
+import com.flowra.flowra.ui.screens.onboarding.OnboardingRoute
 import com.flowra.flowra.ui.theme.AstryxThemePreset
 import com.flowra.flowra.ui.theme.FlowraaTheme
 import com.flowra.flowra.ui.theme.LocalAstryxTheme
@@ -72,7 +73,13 @@ fun FlowraaAppRoot(
             startDestination = startDestination,
         ) {
             composable(FlowraaRoutes.ONBOARDING) {
-                PlaceholderShellScreen(title = "Onboarding")
+                OnboardingRoute(
+                    onFinished = {
+                        navController.navigate(FlowraaRoutes.MAIN) {
+                            popUpTo(FlowraaRoutes.ONBOARDING) { inclusive = true }
+                        }
+                    },
+                )
             }
             composable(FlowraaRoutes.MAIN) {
                 MainShellScreen(

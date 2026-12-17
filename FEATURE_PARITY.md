@@ -13,7 +13,7 @@
 - [x] **Step A:** Complete source audit & `FEATURE_PARITY.md`
 - [x] **Step B:** Native Android Kotlin project skeleton & resource/manifest migration (remove Flutter/Dart/iOS)
 - [x] **Step C:** Room data layer, v3 → v4 migration, `FlutterSharedPreferences` import, models, repeat/helper logic, default blocked apps seed
-- [ ] **Step D.1:** Onboarding & role selection with role-adaptive categories
+- [x] **Step D.1:** Onboarding & role selection with role-adaptive categories
 - [ ] **Step D.2:** Home dashboard (streak banner, Study Lock shield card, next task card, quick actions, today stats, today's schedule)
 - [ ] **Step D.3:** Timetable & Add/Edit Task with time-collision detection & 30-day recurring task generation
 - [ ] **Step D.4:** Exact reminders (`AlarmManager`, 4 channels, `fullScreenIntent`, 5/10/15m pre-alerts, background actions `Start Now` / `Snooze 10m` / `Done`, boot/timezone/time/locale/package-replaced rescheduling, DND guidance)
