@@ -16,7 +16,7 @@
 - [x] **Step D.1:** Onboarding & role selection with role-adaptive categories
 - [x] **Step D.2:** Home dashboard (streak banner, Study Lock shield card, next task card, quick actions, today stats, today's schedule)
 - [x] **Step D.3:** Timetable & Add/Edit Task with time-collision detection & 30-day recurring task generation
-- [ ] **Step D.4:** Exact reminders (`AlarmManager`, 4 channels, `fullScreenIntent`, 5/10/15m pre-alerts, background actions `Start Now` / `Snooze 10m` / `Done`, boot/timezone/time/locale/package-replaced rescheduling, DND guidance)
+- [x] **Step D.4:** Exact reminders (`AlarmManager`, 4 channels, `fullScreenIntent`, 5/10/15m pre-alerts, background actions `Start Now` / `Snooze 10m` / `Done`, boot/timezone/time/locale/package-replaced rescheduling, DND guidance)
 - [ ] **Step D.5:** Focus / Pomodoro timer (presets, custom dialog, circular dial, task linking + auto-complete, early completion, haptics, rotating quotes, celebration dialog)
 - [ ] **Step D.6:** Expenses & Budgets (stat cards, budget progress bar, pie & 30-day trend charts, top stats, Day/Week/Month grouping, search, category chips, add/edit/delete, 80% & 100% alerts)
 - [ ] **Step D.7:** Reports (Schedule & Money tabs, stat grids, weekly study bar chart, category breakdown bar chart, MoM comparison, spending insight)
