@@ -5,6 +5,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.flowra.flowra.core.constants.AppConstants
+import com.flowra.flowra.di.FlowraaEntryPoint
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Handles Study Lock notification actions:
@@ -36,6 +43,10 @@ class StudyLockActionReceiver : BroadcastReceiver() {
             nm.cancel(notifId)
         }
 
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
         when (action) {
             ACTION_ACCEPT_LOCK -> {
                 val taskId = intent.getIntExtra(EXTRA_TASK_ID, -1).takeIf { it != -1 }
@@ -43,17 +54,21 @@ class StudyLockActionReceiver : BroadcastReceiver() {
                 val duration = intent.getIntExtra(EXTRA_DURATION_MINUTES, 25)
 
                 Log.d(TAG, "Accepted Study Lock for task: $taskTitle ($duration min)")
-                StudyLockManager.startLock(context, taskId, taskTitle, duration)
+                StudyLockManager.startLock(appContext, taskId, taskTitle, duration)
 
-                // Notify Flutter app of accepted lock session
-                val broadcast = Intent(context.packageName + ".STUDY_LOCK_STATE_CHANGED").apply {
-                    putExtra("status", "accepted")
-                    putExtra("task_id", taskId ?: -1)
-                    putExtra("task_title", taskTitle)
-                    putExtra("duration_minutes", duration)
-                    setPackage(context.packageName)
+                scope.launch {
+                    try {
+                        val ep = EntryPointAccessors.fromApplication(appContext, FlowraaEntryPoint::class.java)
+                        if (taskId != null) {
+                            ep.taskRepository().updateTaskStatus(taskId, AppConstants.STATUS_RUNNING)
+                        }
+                        ep.studyLockRepository().recordAcceptedSession(taskId, taskTitle, duration)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed persisting accepted lock session: ${e.message}")
+                    } finally {
+                        pendingResult.finish()
+                    }
                 }
-                context.sendBroadcast(broadcast)
             }
 
             ACTION_REJECT_LOCK -> {
@@ -62,22 +77,25 @@ class StudyLockActionReceiver : BroadcastReceiver() {
                 val duration = intent.getIntExtra(EXTRA_DURATION_MINUTES, 25)
 
                 Log.d(TAG, "Rejected Study Lock for task: $taskTitle")
-
-                // Notify Flutter app of skipped lock session
-                val broadcast = Intent(context.packageName + ".STUDY_LOCK_STATE_CHANGED").apply {
-                    putExtra("status", "skipped")
-                    putExtra("task_id", taskId ?: -1)
-                    putExtra("task_title", taskTitle)
-                    putExtra("duration_minutes", duration)
-                    setPackage(context.packageName)
+                scope.launch {
+                    try {
+                        val ep = EntryPointAccessors.fromApplication(appContext, FlowraaEntryPoint::class.java)
+                        ep.studyLockRepository().recordSkippedSession(taskId, taskTitle, duration)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed persisting skipped lock session: ${e.message}")
+                    } finally {
+                        pendingResult.finish()
+                    }
                 }
-                context.sendBroadcast(broadcast)
             }
 
             ACTION_END_LOCK -> {
                 Log.d(TAG, "Ending active Study Lock via notification action")
-                StudyLockManager.stopLock(context, endedEarly = true)
+                StudyLockManager.stopLock(appContext, endedEarly = true)
+                pendingResult.finish()
             }
+
+            else -> pendingResult.finish()
         }
     }
 }

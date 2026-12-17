@@ -2,10 +2,21 @@ package com.flowra.flowra
 
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.flowra.flowra.core.constants.AppConstants
+import com.flowra.flowra.di.FlowraaEntryPoint
+import com.flowra.flowra.domain.model.StudyLockLiveState
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /**
  * Singleton state manager for Study Lock distraction blocking.
@@ -14,7 +25,7 @@ import android.util.Log
  */
 object StudyLockManager {
     private const val TAG = "StudyLockManager"
-    private const val PREFS_NAME = "flowra_study_lock_prefs"
+    private const val PREFS_NAME = AppConstants.STUDY_LOCK_PREFS_NAME
     private const val KEY_IS_ACTIVE = "key_is_active"
     private const val KEY_TASK_ID = "key_task_id"
     private const val KEY_TASK_TITLE = "key_task_title"
@@ -23,6 +34,8 @@ object StudyLockManager {
     private const val KEY_DURATION_MINUTES = "key_duration_minutes"
     private const val KEY_BLOCKED_PACKAGES = "key_blocked_packages"
     private const val KEY_BLOCKED_ATTEMPTS = "key_blocked_attempts"
+
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     var isLockActive: Boolean = false
         private set
@@ -51,28 +64,19 @@ object StudyLockManager {
     private var lastAttemptPackage: String? = null
     private var lastAttemptTimestamp: Long = 0L
 
-    // Listener for Flutter MethodChannel updates
-    var onSessionStateChanged: ((Map<String, Any?>) -> Unit)? = null
+    private val _liveState = MutableStateFlow(StudyLockLiveState())
+    val liveState: StateFlow<StudyLockLiveState> = _liveState.asStateFlow()
+
+    var onSessionStateChanged: ((StudyLockLiveState) -> Unit)? = null
     var onBlockedAttemptDetected: ((String, String, Long) -> Unit)? = null
 
-    // Default package list if none provided
-    val defaultBlockedList = listOf(
-        "com.google.android.youtube",
-        "com.instagram.android",
-        "com.facebook.katana",
-        "com.whatsapp",
-        "com.snapchat.android",
-        "org.telegram.messenger",
-        "com.twitter.android",
-        "com.reddit.frontpage",
-        "com.netflix.mediaclient",
-        "com.discord"
-    )
+    val defaultBlockedList: List<String> =
+        AppConstants.defaultBlockedApps.map { it.packageName }
 
     fun initialize(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         isLockActive = prefs.getBoolean(KEY_IS_ACTIVE, false)
-        currentTaskId = if (prefs.contains(KEY_TASK_ID)) prefs.getInt(KEY_TASK_ID, -1) else null
+        currentTaskId = if (prefs.contains(KEY_TASK_ID)) prefs.getInt(KEY_TASK_ID, -1).takeIf { it != -1 } else null
         currentTaskTitle = prefs.getString(KEY_TASK_TITLE, "Study Session") ?: "Study Session"
         durationMinutes = prefs.getInt(KEY_DURATION_MINUTES, 25)
         startTimeMillis = prefs.getLong(KEY_START_TIME, 0L)
@@ -81,16 +85,17 @@ object StudyLockManager {
 
         val savedPackages = prefs.getStringSet(KEY_BLOCKED_PACKAGES, null)
         blockedPackages.clear()
-        if (savedPackages != null && savedPackages.isNotEmpty()) {
+        if (!savedPackages.isNullOrEmpty()) {
             blockedPackages.addAll(savedPackages)
         } else {
             blockedPackages.addAll(defaultBlockedList)
         }
 
-        // Verify if session has expired while app was dead
         if (isLockActive && System.currentTimeMillis() >= endTimeMillis) {
             Log.d(TAG, "Restored session has already expired. Stopping.")
             stopLock(context, endedEarly = false, completed = true)
+        } else {
+            emitStateChanged()
         }
     }
 
@@ -99,18 +104,18 @@ object StudyLockManager {
         taskId: Int?,
         taskTitle: String,
         durationMin: Int,
-        packagesToBlock: List<String>? = null
+        packagesToBlock: List<String>? = null,
     ) {
         isLockActive = true
         isPausedDueToPermission = false
         currentTaskId = taskId
-        currentTaskTitle = if (taskTitle.isNotBlank()) taskTitle else "Study Session"
+        currentTaskTitle = taskTitle.ifBlank { "Study Session" }
         durationMinutes = if (durationMin > 0) durationMin else 25
         startTimeMillis = System.currentTimeMillis()
         endTimeMillis = startTimeMillis + (durationMinutes * 60 * 1000L)
         blockedAttemptsCount = 0
 
-        if (packagesToBlock != null && packagesToBlock.isNotEmpty()) {
+        if (!packagesToBlock.isNullOrEmpty()) {
             blockedPackages.clear()
             blockedPackages.addAll(packagesToBlock)
         } else if (blockedPackages.isEmpty()) {
@@ -119,12 +124,11 @@ object StudyLockManager {
 
         saveState(context)
 
-        // Start foreground service
         val serviceIntent = Intent(context, StudyLockService::class.java).apply {
             action = StudyLockService.ACTION_START_LOCK
         }
         try {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(serviceIntent)
             } else {
                 context.startService(serviceIntent)
@@ -133,16 +137,19 @@ object StudyLockManager {
             Log.e(TAG, "Error starting StudyLockService: ${e.message}")
         }
 
-        notifyFlutterStateChanged()
+        emitStateChanged()
     }
 
     fun stopLock(context: Context, endedEarly: Boolean = false, completed: Boolean = false) {
         if (!isLockActive) return
 
+        val elapsedSec = getElapsedTimeSeconds()
+        val finalAttempts = blockedAttemptsCount
+        val capturedTaskId = currentTaskId
+
         isLockActive = false
         isPausedDueToPermission = false
 
-        // Stop foreground service
         val serviceIntent = Intent(context, StudyLockService::class.java).apply {
             action = StudyLockService.ACTION_STOP_LOCK
         }
@@ -153,15 +160,22 @@ object StudyLockManager {
         }
 
         clearState(context)
-        notifyFlutterStateChanged()
+        emitStateChanged()
 
-        // Send local broadcast so Flutter or receivers can update session history
-        val broadcast = Intent(context.packageName + ".STUDY_LOCK_STATE_CHANGED").apply {
+        val statusStr = when {
+            completed -> AppConstants.LOCK_STATUS_COMPLETED
+            endedEarly -> AppConstants.LOCK_STATUS_ENDED_EARLY
+            else -> AppConstants.LOCK_STATUS_ENDED_EARLY
+        }
+
+        persistSessionFinalization(context.applicationContext, statusStr, elapsedSec, finalAttempts)
+
+        val broadcast = Intent("${context.packageName}.STUDY_LOCK_STATE_CHANGED").apply {
             putExtra("status", if (completed) "completed" else if (endedEarly) "ended_early" else "stopped")
-            putExtra("task_id", currentTaskId ?: -1)
+            putExtra("task_id", capturedTaskId ?: -1)
             putExtra("duration_minutes", durationMinutes)
-            putExtra("elapsed_seconds", getElapsedTimeSeconds())
-            putExtra("blocked_attempts", blockedAttemptsCount)
+            putExtra("elapsed_seconds", elapsedSec)
+            putExtra("blocked_attempts", finalAttempts)
             setPackage(context.packageName)
         }
         context.sendBroadcast(broadcast)
@@ -174,7 +188,6 @@ object StudyLockManager {
 
     fun recordBlockedAttempt(context: Context, packageName: String) {
         val now = System.currentTimeMillis()
-        // Debounce repeated hits for the same package within 1.5 seconds
         if (packageName == lastAttemptPackage && (now - lastAttemptTimestamp) < 1500) {
             return
         }
@@ -186,7 +199,6 @@ object StudyLockManager {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putInt(KEY_BLOCKED_ATTEMPTS, blockedAttemptsCount).apply()
 
-        // Resolve app label
         val appLabel = try {
             val pm = context.packageManager
             val info = pm.getApplicationInfo(packageName, 0)
@@ -195,12 +207,13 @@ object StudyLockManager {
             packageName
         }
 
-        // Notify Flutter
+        persistBlockedAttempt(context.applicationContext, packageName, appLabel, now)
+
         Handler(Looper.getMainLooper()).post {
             onBlockedAttemptDetected?.invoke(packageName, appLabel, now)
         }
 
-        notifyFlutterStateChanged()
+        emitStateChanged()
     }
 
     fun updateBlockedPackages(context: Context, packages: List<String>) {
@@ -208,6 +221,7 @@ object StudyLockManager {
         blockedPackages.addAll(packages)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putStringSet(KEY_BLOCKED_PACKAGES, blockedPackages.toSet()).apply()
+        emitStateChanged()
     }
 
     fun getBlockedPackages(): List<String> = blockedPackages.toList()
@@ -224,19 +238,17 @@ object StudyLockManager {
         return if (elapsed > 0) elapsed else 0L
     }
 
-    fun getStatusMap(): Map<String, Any?> {
-        return mapOf(
-            "isActive" to isLockActive,
-            "isPaused" to isPausedDueToPermission,
-            "taskId" to currentTaskId,
-            "taskTitle" to currentTaskTitle,
-            "durationMinutes" to durationMinutes,
-            "remainingSeconds" to getRemainingSeconds(),
-            "elapsedSeconds" to getElapsedTimeSeconds(),
-            "blockedAttempts" to blockedAttemptsCount,
-            "blockedPackages" to blockedPackages.toList()
-        )
-    }
+    fun getLiveStateSnapshot(): StudyLockLiveState = StudyLockLiveState(
+        isActive = isLockActive,
+        isPaused = isPausedDueToPermission,
+        taskId = currentTaskId,
+        taskTitle = currentTaskTitle,
+        durationMinutes = durationMinutes,
+        remainingSeconds = getRemainingSeconds(),
+        elapsedSeconds = getElapsedTimeSeconds(),
+        blockedAttempts = blockedAttemptsCount,
+        blockedPackages = blockedPackages.toList(),
+    )
 
     private fun saveState(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -260,10 +272,51 @@ object StudyLockManager {
             .apply()
     }
 
-    private fun notifyFlutterStateChanged() {
-        val status = getStatusMap()
+    private fun emitStateChanged() {
+        val snapshot = getLiveStateSnapshot()
+        _liveState.value = snapshot
         Handler(Looper.getMainLooper()).post {
-            onSessionStateChanged?.invoke(status)
+            onSessionStateChanged?.invoke(snapshot)
+        }
+    }
+
+    private fun persistBlockedAttempt(
+        appContext: Context,
+        packageName: String,
+        appLabel: String,
+        timestampMillis: Long,
+    ) {
+        ioScope.launch {
+            runCatching {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    appContext,
+                    FlowraaEntryPoint::class.java,
+                )
+                entryPoint.studyLockRepository().recordBlockedAttemptInDb(
+                    packageName = packageName,
+                    appName = appLabel,
+                    timestampMillis = timestampMillis,
+                )
+            }
+        }
+    }
+
+    private fun persistSessionFinalization(
+        appContext: Context,
+        status: String,
+        elapsedSeconds: Long,
+        blockedAttempts: Int,
+    ) {
+        ioScope.launch {
+            runCatching {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    appContext,
+                    FlowraaEntryPoint::class.java,
+                )
+                val repo = entryPoint.studyLockRepository()
+                repo.finalizeLatestActiveSession(status, elapsedSeconds, blockedAttempts)
+                repo.loadSessionHistory()
+            }
         }
     }
 }

@@ -27,6 +27,7 @@ class StudyLockService : Service() {
     companion object {
         private const val TAG = "StudyLockService"
         const val NOTIFICATION_ID = 8881
+        const val COMPLETED_NOTIFICATION_ID = 8882
         const val CHANNEL_ID = "study_lock_active_v1"
         const val ACTION_START_LOCK = "com.flowra.flowra.START_LOCK"
         const val ACTION_STOP_LOCK = "com.flowra.flowra.STOP_LOCK"
@@ -163,13 +164,13 @@ class StudyLockService : Service() {
             .setContentIntent(pendingIntent)
             .build()
 
-        nm.notify(NOTIFICATION_ID + 1, notification)
+        nm.notify(COMPLETED_NOTIFICATION_ID, notification)
     }
 
     private fun buildNotification(remainingSeconds: Long): Notification {
         val minutes = remainingSeconds / 60
         val seconds = remainingSeconds % 60
-        val timeFormatted = String.format("%02d:%02d", minutes, seconds)
+        val timeFormatted = String.format(java.util.Locale.US, "%02d:%02d", minutes, seconds)
 
         // Tap to open app
         val openAppIntent = packageManager.getLaunchIntentForPackage(packageName)

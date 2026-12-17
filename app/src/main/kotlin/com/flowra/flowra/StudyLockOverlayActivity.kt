@@ -53,7 +53,7 @@ class StudyLockOverlayActivity : Activity() {
 
             val minutes = remainingSeconds / 60
             val seconds = remainingSeconds % 60
-            timerTextView.text = String.format("%02d:%02d", minutes, seconds)
+            timerTextView.text = String.format(java.util.Locale.US, "%02d:%02d", minutes, seconds)
             attemptTextView.text = "🛡️ Blocked Distraction Attempts: ${StudyLockManager.blockedAttemptsCount}"
 
             handler.postDelayed(this, 1000)
@@ -173,7 +173,7 @@ class StudyLockOverlayActivity : Activity() {
 
         timerTextView = TextView(this).apply {
             val remaining = StudyLockManager.getRemainingSeconds()
-            text = String.format("%02d:%02d", remaining / 60, remaining % 60)
+            text = String.format(java.util.Locale.US, "%02d:%02d", remaining / 60, remaining % 60)
             textSize = 48f
             setTextColor(Color.WHITE)
             typeface = Typeface.MONOSPACE
