@@ -23,7 +23,7 @@
 - [ ] **Step D.8:** Study Lock (status/blocked/history tabs, direct Kotlin manager calls replacing `MethodChannel`, foreground service + accessibility service + overlay activity, blocked-apps picker/toggle/delete, 6 permission checks + restricted settings guide, session history + attempt logs)
 - [ ] **Step D.9:** Settings (all options, CSV export via MediaStore/SAF, Clear All Data wipe, `BuildConfig.VERSION_NAME`)
 - [ ] **Step D.10:** Donation & About Developer screen (presets, custom amount, UPI chooser, copy UPI ID, GitHub & Instagram links, Vexora Technology card, footer)
-- [ ] **Step D.11:** AppFooter (5 tabs), Light/Dark/System modes, 5 Astryx palettes, animations, haptics, bundled offline fonts
+- [x] **Step D.11:** AppFooter (5 tabs), Light/Dark/System modes, 5 Astryx palettes, animations, haptics, bundled offline fonts
 - [ ] **Step E:** Gradle CI workflow, Gradle release scripts, JUnit + Compose UI tests, rewritten `README.md`, updated `CHANGELOG.md`, `releases/releases.json`, `.env.example`, final `"Flowra(?!a)"` audit
 
 ---

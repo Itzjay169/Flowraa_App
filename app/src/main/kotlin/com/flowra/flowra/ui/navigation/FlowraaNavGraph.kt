@@ -1,0 +1,189 @@
+package com.flowra.flowra.ui.navigation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.flowra.flowra.data.preferences.SettingsManager
+import com.flowra.flowra.ui.components.AppFooter
+import com.flowra.flowra.ui.theme.AstryxThemePreset
+import com.flowra.flowra.ui.theme.FlowraaTheme
+import com.flowra.flowra.ui.theme.LocalAstryxTheme
+
+object FlowraaRoutes {
+    const val ONBOARDING = "onboarding"
+    const val MAIN = "main"
+    const val ADD_TASK = "add-task"
+    const val ADD_EXPENSE = "add-expense"
+    const val FOCUS = "focus"
+    const val STUDY_LOCK = "study-lock"
+    const val DONATION = "donation"
+
+    fun addTaskRoute(taskId: Int? = null, initialDate: String? = null): String {
+        val params = buildList {
+            if (taskId != null) add("taskId=$taskId")
+            if (!initialDate.isNullOrEmpty()) add("date=$initialDate")
+        }
+        return if (params.isEmpty()) ADD_TASK else "$ADD_TASK?${params.joinToString("&")}"
+    }
+
+    fun addExpenseRoute(expenseId: Int? = null): String =
+        if (expenseId != null) "$ADD_EXPENSE?expenseId=$expenseId" else ADD_EXPENSE
+
+    fun focusRoute(taskId: Int? = null): String =
+        if (taskId != null) "$FOCUS?taskId=$taskId" else FOCUS
+}
+
+@Composable
+fun FlowraaAppRoot(
+    settingsManager: SettingsManager,
+    initialDeepLinkRoute: String? = null,
+) {
+    val settings by settingsManager.settingsFlow.collectAsState()
+    val preset = AstryxThemePreset.fromKey(settings.astryxPresetKey)
+
+    FlowraaTheme(
+        preset = preset,
+        themeMode = settings.themeMode,
+    ) {
+        val navController = rememberNavController()
+        val startDestination = when {
+            !initialDeepLinkRoute.isNullOrEmpty() && settings.isOnboardingComplete -> initialDeepLinkRoute
+            settings.isOnboardingComplete -> FlowraaRoutes.MAIN
+            else -> FlowraaRoutes.ONBOARDING
+        }
+
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+        ) {
+            composable(FlowraaRoutes.ONBOARDING) {
+                PlaceholderShellScreen(title = "Onboarding")
+            }
+            composable(FlowraaRoutes.MAIN) {
+                MainShellScreen(
+                    onNavigateAddTask = { taskId, date ->
+                        navController.navigate(FlowraaRoutes.addTaskRoute(taskId, date))
+                    },
+                    onNavigateAddExpense = { expenseId ->
+                        navController.navigate(FlowraaRoutes.addExpenseRoute(expenseId))
+                    },
+                    onNavigateFocus = { taskId ->
+                        navController.navigate(FlowraaRoutes.focusRoute(taskId))
+                    },
+                    onNavigateStudyLock = {
+                        navController.navigate(FlowraaRoutes.STUDY_LOCK)
+                    },
+                    onNavigateDonation = {
+                        navController.navigate(FlowraaRoutes.DONATION)
+                    },
+                )
+            }
+            composable(
+                route = "${FlowraaRoutes.ADD_TASK}?taskId={taskId}&date={date}",
+                arguments = listOf(
+                    navArgument("taskId") {
+                        type = NavType.IntType
+                        defaultValue = -1
+                    },
+                    navArgument("date") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    },
+                ),
+            ) {
+                PlaceholderShellScreen(title = "Add / Edit Task")
+            }
+            composable(
+                route = "${FlowraaRoutes.ADD_EXPENSE}?expenseId={expenseId}",
+                arguments = listOf(
+                    navArgument("expenseId") {
+                        type = NavType.IntType
+                        defaultValue = -1
+                    },
+                ),
+            ) {
+                PlaceholderShellScreen(title = "Add / Edit Expense")
+            }
+            composable(
+                route = "${FlowraaRoutes.FOCUS}?taskId={taskId}",
+                arguments = listOf(
+                    navArgument("taskId") {
+                        type = NavType.IntType
+                        defaultValue = -1
+                    },
+                ),
+            ) {
+                PlaceholderShellScreen(title = "Focus Mode")
+            }
+            composable(FlowraaRoutes.STUDY_LOCK) {
+                PlaceholderShellScreen(title = "Study Lock")
+            }
+            composable(FlowraaRoutes.DONATION) {
+                PlaceholderShellScreen(title = "About the Developer")
+            }
+        }
+    }
+}
+
+@Composable
+fun MainShellScreen(
+    onNavigateAddTask: (Int?, String?) -> Unit,
+    onNavigateAddExpense: (Int?) -> Unit,
+    onNavigateFocus: (Int?) -> Unit,
+    onNavigateStudyLock: () -> Unit,
+    onNavigateDonation: () -> Unit,
+) {
+    var currentTab by rememberSaveable { mutableIntStateOf(0) }
+    val ax = LocalAstryxTheme.current
+
+    Scaffold(
+        containerColor = ax.bgBody,
+        bottomBar = {
+            AppFooter(
+                currentIndex = currentTab,
+                onTabSelected = { currentTab = it },
+            )
+        },
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            when (currentTab) {
+                0 -> PlaceholderShellScreen("Home Dashboard")
+                1 -> PlaceholderShellScreen("Timetable")
+                2 -> PlaceholderShellScreen("Expenses")
+                3 -> PlaceholderShellScreen("Reports")
+                4 -> PlaceholderShellScreen("Settings")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderShellScreen(title: String) {
+    val ax = LocalAstryxTheme.current
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = title, color = ax.textPrimary)
+    }
+}
