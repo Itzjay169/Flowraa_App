@@ -19,7 +19,7 @@ import com.flowra.flowra.data.repository.ExpenseRepository
 import com.flowra.flowra.data.repository.StudyLockRepository
 import com.flowra.flowra.data.repository.TaskRepository
 import com.flowra.flowra.domain.scheduler.TaskNotificationScheduler
-import com.flowra.flowra.platform.notification.DefaultTaskNotificationScheduler
+import com.flowra.flowra.platform.notification.AndroidTaskNotificationScheduler
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -77,7 +77,7 @@ abstract class SchedulerModule {
     @Binds
     @Singleton
     abstract fun bindTaskNotificationScheduler(
-        impl: DefaultTaskNotificationScheduler,
+        impl: AndroidTaskNotificationScheduler,
     ): TaskNotificationScheduler
 }
 
@@ -89,4 +89,5 @@ interface FlowraaEntryPoint {
     fun taskRepository(): TaskRepository
     fun expenseRepository(): ExpenseRepository
     fun studyLockRepository(): StudyLockRepository
+    fun notificationScheduler(): TaskNotificationScheduler
 }

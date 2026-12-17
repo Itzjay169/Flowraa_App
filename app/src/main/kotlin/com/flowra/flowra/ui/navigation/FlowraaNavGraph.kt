@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,7 +56,8 @@ object FlowraaRoutes {
 @Composable
 fun FlowraaAppRoot(
     settingsManager: SettingsManager,
-    initialDeepLinkRoute: String? = null,
+    pendingDeepLinkRoute: String? = null,
+    onDeepLinkConsumed: () -> Unit = {},
 ) {
     val settings by settingsManager.settingsFlow.collectAsState()
     val preset = AstryxThemePreset.fromKey(settings.astryxPresetKey)
@@ -65,10 +67,19 @@ fun FlowraaAppRoot(
         themeMode = settings.themeMode,
     ) {
         val navController = rememberNavController()
-        val startDestination = when {
-            !initialDeepLinkRoute.isNullOrEmpty() && settings.isOnboardingComplete -> initialDeepLinkRoute
-            settings.isOnboardingComplete -> FlowraaRoutes.MAIN
-            else -> FlowraaRoutes.ONBOARDING
+        val startDestination = if (settings.isOnboardingComplete) {
+            FlowraaRoutes.MAIN
+        } else {
+            FlowraaRoutes.ONBOARDING
+        }
+
+        LaunchedEffect(pendingDeepLinkRoute, settings.isOnboardingComplete) {
+            if (!pendingDeepLinkRoute.isNullOrEmpty() && settings.isOnboardingComplete) {
+                navController.navigate(pendingDeepLinkRoute) {
+                    launchSingleTop = true
+                }
+                onDeepLinkConsumed()
+            }
         }
 
         NavHost(

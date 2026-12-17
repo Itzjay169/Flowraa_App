@@ -113,6 +113,43 @@
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
+
+        <!-- Task & Reminder Alarm Receiver -->
+        <receiver
+            android:name=".platform.notification.TaskAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.flowra.flowra.ACTION_FIRE_TASK_REMINDER" />
+                <action android:name="com.flowra.flowra.ACTION_FIRE_PRE_ALERT" />
+                <action android:name="com.flowra.flowra.ACTION_FIRE_SNOOZED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Task Notification Inline Action Receiver (Start Now, Snooze 10m, Done) -->
+        <receiver
+            android:name=".platform.notification.NotificationActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.flowra.flowra.ACTION_TASK_START_NOW" />
+                <action android:name="com.flowra.flowra.ACTION_TASK_SNOOZE_10" />
+                <action android:name="com.flowra.flowra.ACTION_TASK_DONE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Reschedule Task Alarms after reboot, app update, time/timezone/locale change -->
+        <receiver
+            android:name=".platform.notification.RescheduleAlarmsReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
     <!-- Required for opening external payment links and querying launcher apps -->
