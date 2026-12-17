@@ -11,7 +11,7 @@
 ## Parity Implementation Checklist (Tick Off Per Phase)
 
 - [x] **Step A:** Complete source audit & `FEATURE_PARITY.md`
-- [ ] **Step B:** Native Android Kotlin project skeleton & resource/manifest migration (remove Flutter/Dart/iOS)
+- [x] **Step B:** Native Android Kotlin project skeleton & resource/manifest migration (remove Flutter/Dart/iOS)
 - [ ] **Step C:** Room data layer, v3 → v4 migration, `FlutterSharedPreferences` import, models, repeat/helper logic, default blocked apps seed
 - [ ] **Step D.1:** Onboarding & role selection with role-adaptive categories
 - [ ] **Step D.2:** Home dashboard (streak banner, Study Lock shield card, next task card, quick actions, today stats, today's schedule)
