@@ -18,6 +18,9 @@ import com.flowra.flowra.data.preferences.SettingsManager
 import com.flowra.flowra.data.repository.ExpenseRepository
 import com.flowra.flowra.data.repository.StudyLockRepository
 import com.flowra.flowra.data.repository.TaskRepository
+import com.flowra.flowra.domain.scheduler.TaskNotificationScheduler
+import com.flowra.flowra.platform.notification.DefaultTaskNotificationScheduler
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.EntryPoint
@@ -66,6 +69,16 @@ object DatabaseModule {
     @Provides
     fun provideStudyLockAttemptDao(database: FlowraaDatabase): StudyLockAttemptDao =
         database.studyLockAttemptDao()
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class SchedulerModule {
+    @Binds
+    @Singleton
+    abstract fun bindTaskNotificationScheduler(
+        impl: DefaultTaskNotificationScheduler,
+    ): TaskNotificationScheduler
 }
 
 @EntryPoint

@@ -20,6 +20,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.flowra.flowra.data.preferences.SettingsManager
 import com.flowra.flowra.ui.components.AppFooter
+import com.flowra.flowra.ui.screens.home.HomeRoute
 import com.flowra.flowra.ui.screens.onboarding.OnboardingRoute
 import com.flowra.flowra.ui.theme.AstryxThemePreset
 import com.flowra.flowra.ui.theme.FlowraaTheme
@@ -174,7 +175,13 @@ fun MainShellScreen(
                 .padding(innerPadding),
         ) {
             when (currentTab) {
-                0 -> PlaceholderShellScreen("Home Dashboard")
+                0 -> HomeRoute(
+                    onAddTask = { onNavigateAddTask(null, null) },
+                    onEditTask = { id -> onNavigateAddTask(id, null) },
+                    onAddExpense = { onNavigateAddExpense(null) },
+                    onOpenFocus = onNavigateFocus,
+                    onOpenStudyLock = onNavigateStudyLock,
+                )
                 1 -> PlaceholderShellScreen("Timetable")
                 2 -> PlaceholderShellScreen("Expenses")
                 3 -> PlaceholderShellScreen("Reports")
