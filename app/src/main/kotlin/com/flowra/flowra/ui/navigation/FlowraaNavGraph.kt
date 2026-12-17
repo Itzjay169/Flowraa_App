@@ -21,6 +21,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.flowra.flowra.data.preferences.SettingsManager
 import com.flowra.flowra.ui.components.AppFooter
+import com.flowra.flowra.ui.screens.focus.StudyFocusRoute
 import com.flowra.flowra.ui.screens.home.HomeRoute
 import com.flowra.flowra.ui.screens.onboarding.OnboardingRoute
 import com.flowra.flowra.ui.screens.task.AddEditTaskRoute
@@ -155,8 +156,12 @@ fun FlowraaAppRoot(
                         defaultValue = -1
                     },
                 ),
-            ) {
-                PlaceholderShellScreen(title = "Focus Mode")
+            ) { backStackEntry ->
+                val taskIdArg = backStackEntry.arguments?.getInt("taskId") ?: -1
+                StudyFocusRoute(
+                    taskId = if (taskIdArg > 0) taskIdArg else null,
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable(FlowraaRoutes.STUDY_LOCK) {
                 PlaceholderShellScreen(title = "Study Lock")

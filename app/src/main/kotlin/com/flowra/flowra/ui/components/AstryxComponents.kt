@@ -57,13 +57,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -307,9 +307,9 @@ fun AstryxStatusDot(
     val dotColor = color ?: ax.tone(tone).solid
     val reduceMotion = isReducedMotionEnabled()
 
-    val alpha = if (isPulsing && !reduceMotion) {
+    val alphaState = if (isPulsing && !reduceMotion) {
         val transition = rememberInfiniteTransition(label = "statusDotPulse")
-        val animatedAlpha by transition.animateFloat(
+        transition.animateFloat(
             initialValue = 0.45f,
             targetValue = 1.0f,
             animationSpec = infiniteRepeatable(
@@ -318,15 +318,16 @@ fun AstryxStatusDot(
             ),
             label = "statusDotAlpha",
         )
-        animatedAlpha
     } else {
-        1.0f
+        null
     }
 
     Box(
         modifier = modifier
             .size(size)
-            .alpha(alpha)
+            .graphicsLayer {
+                alpha = alphaState?.value ?: 1.0f
+            }
             .background(dotColor, CircleShape),
     )
 }

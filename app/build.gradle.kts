@@ -93,6 +93,7 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
+                it.maxHeapSize = "2048m"
                 if (System.getProperty("os.name").lowercase().contains("win")) {
                     it.systemProperty("javax.net.ssl.trustStoreType", "WINDOWS-ROOT")
                 }
