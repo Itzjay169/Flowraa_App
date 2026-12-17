@@ -21,6 +21,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.flowra.flowra.data.preferences.SettingsManager
 import com.flowra.flowra.ui.components.AppFooter
+import com.flowra.flowra.ui.screens.expenses.AddEditExpenseRoute
+import com.flowra.flowra.ui.screens.expenses.ExpensesRoute
 import com.flowra.flowra.ui.screens.focus.StudyFocusRoute
 import com.flowra.flowra.ui.screens.home.HomeRoute
 import com.flowra.flowra.ui.screens.onboarding.OnboardingRoute
@@ -145,8 +147,12 @@ fun FlowraaAppRoot(
                         defaultValue = -1
                     },
                 ),
-            ) {
-                PlaceholderShellScreen(title = "Add / Edit Expense")
+            ) { backStackEntry ->
+                val expenseIdArg = backStackEntry.arguments?.getInt("expenseId") ?: -1
+                AddEditExpenseRoute(
+                    expenseId = if (expenseIdArg > 0) expenseIdArg else null,
+                    onNavigateBack = { _ -> navController.popBackStack() },
+                )
             }
             composable(
                 route = "${FlowraaRoutes.FOCUS}?taskId={taskId}",
@@ -211,7 +217,10 @@ fun MainShellScreen(
                     onEditTask = { id -> onNavigateAddTask(id, null) },
                     onFocusTask = onNavigateFocus,
                 )
-                2 -> PlaceholderShellScreen("Expenses")
+                2 -> ExpensesRoute(
+                    onAddExpense = { onNavigateAddExpense(null) },
+                    onEditExpense = { id -> onNavigateAddExpense(id) },
+                )
                 3 -> PlaceholderShellScreen("Reports")
                 4 -> PlaceholderShellScreen("Settings")
             }
