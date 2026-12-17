@@ -22,6 +22,8 @@ import com.flowra.flowra.data.preferences.SettingsManager
 import com.flowra.flowra.ui.components.AppFooter
 import com.flowra.flowra.ui.screens.home.HomeRoute
 import com.flowra.flowra.ui.screens.onboarding.OnboardingRoute
+import com.flowra.flowra.ui.screens.task.AddEditTaskRoute
+import com.flowra.flowra.ui.screens.timetable.TimetableRoute
 import com.flowra.flowra.ui.theme.AstryxThemePreset
 import com.flowra.flowra.ui.theme.FlowraaTheme
 import com.flowra.flowra.ui.theme.LocalAstryxTheme
@@ -114,8 +116,14 @@ fun FlowraaAppRoot(
                         defaultValue = null
                     },
                 ),
-            ) {
-                PlaceholderShellScreen(title = "Add / Edit Task")
+            ) { backStackEntry ->
+                val taskIdArg = backStackEntry.arguments?.getInt("taskId") ?: -1
+                val dateArg = backStackEntry.arguments?.getString("date")
+                AddEditTaskRoute(
+                    taskId = if (taskIdArg > 0) taskIdArg else null,
+                    initialDate = dateArg,
+                    onNavigateBack = { _ -> navController.popBackStack() },
+                )
             }
             composable(
                 route = "${FlowraaRoutes.ADD_EXPENSE}?expenseId={expenseId}",
@@ -182,7 +190,11 @@ fun MainShellScreen(
                     onOpenFocus = onNavigateFocus,
                     onOpenStudyLock = onNavigateStudyLock,
                 )
-                1 -> PlaceholderShellScreen("Timetable")
+                1 -> TimetableRoute(
+                    onAddTask = { dateStr -> onNavigateAddTask(null, dateStr) },
+                    onEditTask = { id -> onNavigateAddTask(id, null) },
+                    onFocusTask = onNavigateFocus,
+                )
                 2 -> PlaceholderShellScreen("Expenses")
                 3 -> PlaceholderShellScreen("Reports")
                 4 -> PlaceholderShellScreen("Settings")
