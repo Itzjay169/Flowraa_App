@@ -26,6 +26,7 @@ import com.flowra.flowra.ui.screens.expenses.ExpensesRoute
 import com.flowra.flowra.ui.screens.focus.StudyFocusRoute
 import com.flowra.flowra.ui.screens.home.HomeRoute
 import com.flowra.flowra.ui.screens.onboarding.OnboardingRoute
+import com.flowra.flowra.ui.screens.reports.ReportsRoute
 import com.flowra.flowra.ui.screens.task.AddEditTaskRoute
 import com.flowra.flowra.ui.screens.timetable.TimetableRoute
 import com.flowra.flowra.ui.theme.AstryxThemePreset
@@ -221,7 +222,7 @@ fun MainShellScreen(
                     onAddExpense = { onNavigateAddExpense(null) },
                     onEditExpense = { id -> onNavigateAddExpense(id) },
                 )
-                3 -> PlaceholderShellScreen("Reports")
+                3 -> ReportsRoute()
                 4 -> PlaceholderShellScreen("Settings")
             }
         }
