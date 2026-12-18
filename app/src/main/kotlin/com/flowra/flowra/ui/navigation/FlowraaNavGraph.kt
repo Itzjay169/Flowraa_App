@@ -27,6 +27,7 @@ import com.flowra.flowra.ui.screens.focus.StudyFocusRoute
 import com.flowra.flowra.ui.screens.home.HomeRoute
 import com.flowra.flowra.ui.screens.onboarding.OnboardingRoute
 import com.flowra.flowra.ui.screens.reports.ReportsRoute
+import com.flowra.flowra.ui.screens.studylock.StudyLockRoute
 import com.flowra.flowra.ui.screens.task.AddEditTaskRoute
 import com.flowra.flowra.ui.screens.timetable.TimetableRoute
 import com.flowra.flowra.ui.theme.AstryxThemePreset
@@ -171,7 +172,9 @@ fun FlowraaAppRoot(
                 )
             }
             composable(FlowraaRoutes.STUDY_LOCK) {
-                PlaceholderShellScreen(title = "Study Lock")
+                StudyLockRoute(
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable(FlowraaRoutes.DONATION) {
                 PlaceholderShellScreen(title = "About the Developer")

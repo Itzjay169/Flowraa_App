@@ -20,7 +20,7 @@
 - [x] **Step D.5:** Focus / Pomodoro timer (presets, custom dialog, circular dial, task linking + auto-complete, early completion, haptics, rotating quotes, celebration dialog)
 - [x] **Step D.6:** Expenses & Budgets (stat cards, budget progress bar, pie & 30-day trend charts, top stats, Day/Week/Month grouping, search, category chips, add/edit/delete, 80% & 100% alerts)
 - [x] **Step D.7:** Reports (Schedule & Money tabs, stat grids, weekly study bar chart, category breakdown bar chart, MoM comparison, spending insight)
-- [ ] **Step D.8:** Study Lock (status/blocked/history tabs, direct Kotlin manager calls replacing `MethodChannel`, foreground service + accessibility service + overlay activity, blocked-apps picker/toggle/delete, 6 permission checks + restricted settings guide, session history + attempt logs)
+- [x] **Step D.8:** Study Lock (status/blocked/history tabs, direct Kotlin manager calls replacing `MethodChannel`, foreground service + accessibility service + overlay activity, blocked-apps picker/toggle/delete, 6 permission checks + restricted settings guide, session history + attempt logs)
 - [ ] **Step D.9:** Settings (all options, CSV export via MediaStore/SAF, Clear All Data wipe, `BuildConfig.VERSION_NAME`)
 - [ ] **Step D.10:** Donation & About Developer screen (presets, custom amount, UPI chooser, copy UPI ID, GitHub & Instagram links, Vexora Technology card, footer)
 - [x] **Step D.11:** AppFooter (5 tabs), Light/Dark/System modes, 5 Astryx palettes, animations, haptics, bundled offline fonts
