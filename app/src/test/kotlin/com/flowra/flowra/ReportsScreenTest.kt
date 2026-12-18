@@ -33,7 +33,7 @@ class ReportsScreenTest {
             taskSnapshot = TaskDashboardSnapshot(
                 monthStats = mapOf("Completed" to 8, "Missed" to 2, "Upcoming" to 2),
                 todayStats = mapOf("Completed" to 2, "Missed" to 1),
-                streakStats = StudyStreakStats(currentStreak = 4, bestStreak = 7, totalStudyHours = 12.5),
+                streakStats = StudyStreakStats(currentStreak = 4, bestStreak = 7, totalStudyMinutes = 750),
             ),
             weeklyCompletedCounts = listOf(1, 2, 0, 3, 2, 0, 0),
         )
