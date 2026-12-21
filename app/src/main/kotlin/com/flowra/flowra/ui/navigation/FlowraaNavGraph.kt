@@ -27,6 +27,7 @@ import com.flowra.flowra.ui.screens.focus.StudyFocusRoute
 import com.flowra.flowra.ui.screens.home.HomeRoute
 import com.flowra.flowra.ui.screens.onboarding.OnboardingRoute
 import com.flowra.flowra.ui.screens.reports.ReportsRoute
+import com.flowra.flowra.ui.screens.settings.SettingsRoute
 import com.flowra.flowra.ui.screens.studylock.StudyLockRoute
 import com.flowra.flowra.ui.screens.task.AddEditTaskRoute
 import com.flowra.flowra.ui.screens.timetable.TimetableRoute
@@ -226,7 +227,10 @@ fun MainShellScreen(
                     onEditExpense = { id -> onNavigateAddExpense(id) },
                 )
                 3 -> ReportsRoute()
-                4 -> PlaceholderShellScreen("Settings")
+                4 -> SettingsRoute(
+                    onOpenStudyLock = onNavigateStudyLock,
+                    onOpenDonation = onNavigateDonation,
+                )
             }
         }
     }
