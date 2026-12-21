@@ -1,4 +1,4 @@
-name: Flowra CI/CD Pipeline
+name: Flowraa CI/CD Pipeline
 
 on:
   push:
@@ -9,8 +9,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  analyze_and_test:
-    name: Code Analysis & Tests
+  lint_and_test:
+    name: Lint & Unit Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Code
@@ -23,25 +23,18 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      - name: Set up Flutter SDK
-        uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
-          cache: true
-          cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
+      - name: Make Gradle Wrapper Executable
+        run: chmod +x gradlew
 
-      - name: Install Dependencies
-        run: flutter pub get
+      - name: Run Android Lint
+        run: ./gradlew lintDebug --no-daemon
 
-      - name: Verify Code Formatting & Lints
-        run: flutter analyze
-
-      - name: Run Unit & Widget Tests
-        run: flutter test --coverage
+      - name: Run Unit & Compose UI Tests
+        run: ./gradlew testDebugUnitTest --no-daemon
 
   build_android:
     name: Build Android Binaries (APK & AAB)
-    needs: analyze_and_test
+    needs: lint_and_test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Code
@@ -54,16 +47,10 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      - name: Set up Flutter SDK
-        uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
-          cache: true
+      - name: Make Gradle Wrapper Executable
+        run: chmod +x gradlew
 
-      - name: Install Dependencies
-        run: flutter pub get
-
-      - name: Restore signing key
+      - name: Restore Signing Key (if secrets configured)
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -71,49 +58,52 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
-          {
-            echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyPassword=$KEY_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "storeFile=upload-keystore.jks"
-          } > android/key.properties
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/upload-keystore.jks
+            {
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyPassword=$KEY_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "storeFile=upload-keystore.jks"
+            } > key.properties
+          else
+            echo "Release signing secrets not set; Gradle will fall back to debug signing."
+          fi
 
-      - name: Build Standalone Release APK
-        run: flutter build apk --release --android-skip-build-dependency-validation
+      - name: Build Release APK
+        run: ./gradlew assembleRelease --no-daemon
 
-      - name: Build Google Play App Bundle (AAB)
-        run: flutter build appbundle --release --android-skip-build-dependency-validation
+      - name: Build Release App Bundle (AAB)
+        run: ./gradlew bundleRelease --no-daemon
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: flowra-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: flowraa-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
           retention-days: 30
 
       - name: Upload Release AAB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: flowra-release-aab
-          path: build/app/outputs/bundle/release/app-release.aab
+          name: flowraa-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
           retention-days: 30
 
       - name: Prepare Named Release Assets
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk "Flowra-${{ github.ref_name }}.apk"
-          cp build/app/outputs/bundle/release/app-release.aab "Flowra-${{ github.ref_name }}.aab"
+          cp app/build/outputs/apk/release/app-release.apk "Flowraa-${{ github.ref_name }}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "Flowraa-${{ github.ref_name }}.aab"
 
       - name: Create GitHub Release on Tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: Flowra ${{ github.ref_name }}
+          name: Flowraa ${{ github.ref_name }}
           files: |
-            Flowra-${{ github.ref_name }}.apk
-            Flowra-${{ github.ref_name }}.aab
-            build/app/outputs/flutter-apk/app-release.apk
+            Flowraa-${{ github.ref_name }}.apk
+            Flowraa-${{ github.ref_name }}.aab
           generate_release_notes: true
           draft: false
           prerelease: false

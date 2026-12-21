@@ -24,7 +24,7 @@
 - [x] **Step D.9:** Settings (all options, CSV export via MediaStore/SAF, Clear All Data wipe, `BuildConfig.VERSION_NAME`)
 - [x] **Step D.10:** Donation & About Developer screen (presets, custom amount, UPI chooser, copy UPI ID, GitHub & Instagram links, Vexora Technology card, footer)
 - [x] **Step D.11:** AppFooter (5 tabs), Light/Dark/System modes, 5 Astryx palettes, animations, haptics, bundled offline fonts
-- [ ] **Step E:** Gradle CI workflow, Gradle release scripts, JUnit + Compose UI tests, rewritten `README.md`, updated `CHANGELOG.md`, `releases/releases.json`, `.env.example`, final `"Flowra(?!a)"` audit
+- [x] **Step E:** Gradle CI workflow, Gradle release scripts, JUnit + Compose UI tests, rewritten `README.md`, updated `CHANGELOG.md`, `releases/releases.json`, `.env.example`, final `"Flowra(?!a)"` audit
 
 ---
 

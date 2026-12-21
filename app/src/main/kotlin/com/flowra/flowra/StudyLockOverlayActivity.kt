@@ -1,8 +1,9 @@
 package com.flowra.flowra
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -23,7 +24,7 @@ import android.widget.TextView
  * Displays current task title, live remaining countdown, motivational quote,
  * attempt count, and controls to return to Flowraa or end early.
  */
-class StudyLockOverlayActivity : Activity() {
+class StudyLockOverlayActivity : ComponentActivity() {
 
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var timerTextView: TextView
@@ -76,6 +77,21 @@ class StudyLockOverlayActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         setContentView(createOverlayView())
+
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    // Redirect to Home instead of back to blocked app
+                    val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                        addCategory(Intent.CATEGORY_HOME)
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    }
+                    startActivity(homeIntent)
+                    finish()
+                }
+            },
+        )
     }
 
     override fun onResume() {
@@ -90,17 +106,6 @@ class StudyLockOverlayActivity : Activity() {
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(timerRunnable)
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        // Redirect to Home instead of back to blocked app
-        val homeIntent = Intent(Intent.ACTION_MAIN).apply {
-            addCategory(Intent.CATEGORY_HOME)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
-        startActivity(homeIntent)
-        finish()
     }
 
     private fun createOverlayView(): View {

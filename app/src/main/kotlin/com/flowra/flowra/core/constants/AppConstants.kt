@@ -9,7 +9,7 @@ object AppConstants {
     const val APP_NAME = "Flowraa"
     const val APP_DESCRIPTION =
         "Offline planner & expense tracker for everyone — students, working professionals, and anyone managing their time and money."
-    const val GITHUB_REPO_URL = "https://github.com/Itzjay169/Flowraa"
+    const val GITHUB_REPO_URL = "https://github.com/Itzjay169/Flowraa_App"
     const val GITHUB_PROFILE_URL = "https://github.com/Itzjay169"
     const val INSTAGRAM_URL = "https://www.instagram.com/jay_dev._._"
     const val DEVELOPER_NAME = "Vexora Technology"

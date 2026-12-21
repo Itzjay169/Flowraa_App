@@ -1,15 +1,34 @@
 # Changelog
 
-All notable changes to the **Flowra** project will be documented in this file.
+All notable changes to the **Flowraa** project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [1.2.0] - 2026-11-02
+## [1.0.0] - 2026-12-22 — Flowraa (native Kotlin rewrite)
 
 ### Added
+- **100% Native Android (Kotlin)**: Rewritten with Jetpack Compose, Material 3, Navigation Compose, MVVM (`ViewModel` + `StateFlow`), Hilt DI, Room (`flowra.db` v4), `AlarmManager` + `NotificationCompat`, `java.time`, Vico charts (`compose-m3`) + Compose `Canvas` donut chart, and bundled offline static fonts (`Figtree`, `DM Sans`, `Montserrat`, `Outfit`).
+- **Seamless Upgrade Path (`OPTION A`)**: Preserves package ID `com.flowra.flowra` with `versionCode = 4`, migrates legacy `flowra.db` (v1–v3) and `timecash.db`, and imports `FlutterSharedPreferences` (`flutter.*` keys) once on first launch.
+- **Background Notification Actions**: `Start Now`, `Snooze 10m`, and `Done` execute via `BroadcastReceiver` + `goAsync()` without opening the app UI. Alarms reschedule on boot, app update, time, timezone, and locale changes.
+- **Study Lock Attempt Logs & Reset Defaults**: Direct Kotlin state integration with `StudyLockManager` (replacing `MethodChannel`), expandable session attempt logs from `study_lock_attempts`, and default blocked-app reset control.
+- **Gradle Release & CI Pipeline**: Automated GitHub Actions workflow (`lintDebug`, `testDebugUnitTest`, `assembleRelease`, `bundleRelease`) and Gradle-based `tools/release.ps1` / `tools/release.sh` scripts producing `Flowraa-v<version>.apk`.
+- **Unit & Compose UI Test Suite**: Ported JUnit and Robolectric Compose UI tests across models, helpers, Room migrations, preferences migration, notifications, Astryx design system, CSV export, and all screens.
+
+### Changed
+- **App Rebrand**: Renamed user-visible branding, strings, theme display name (`Flowraa Indigo`), CSV filenames (`flowraa_expenses_*.csv`, `flowraa_tasks_*.csv`), and release artifacts (`Flowraa-v<version>.apk`) from `Flowra` to `Flowraa`.
+- **Version Reset**: Set `versionName = "1.0.0"` (`versionCode = 4`), sourced exclusively from `BuildConfig` everywhere displayed.
+- **Release Metadata**: Added `"line": "native"` / `"line": "legacy"` discriminator in `releases/releases.json`.
+
+---
+
+## Legacy Flowra (Flutter) releases
+
+### [1.2.0] - 2026-11-02
+
+#### Added
 - **Study Lock Self-Discipline Fallback Mode**: When Android 13+ restricted settings prevent Usage Access or Accessibility permissions on sideloaded installs, Flowra now offers a Self-Discipline / Focus Timer mode instead of being non-functional.
 - **Restricted Settings Guidance**: Step-by-step instructions for users to enable restricted permissions via App Info → Allow Restricted Settings, with an "Open Flowra App Info" button.
 - **Auto-Recheck Permissions on Resume**: Study Lock screen now uses `WidgetsBindingObserver` to automatically recheck permissions when users return from system settings.
@@ -18,15 +37,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Reduced Motion Support**: `prefers-reduced-motion` CSS media query for accessibility.
 - **Website `.env.example`**: Template for contact form configuration.
 
-### Changed
+#### Changed
 - **Branding**: All references updated to "Vexora Technology" with "Lead Developer: Jay" preserved only in About Flowra descriptions. Copyright standardized to "© 2026 Vexora Technology. All rights reserved."
 - **Version Display**: Clean version name only (e.g., "Version 1.2.0") — build numbers no longer shown to users.
 - **Contact Form Email**: Suggestion submissions now routed to `magicianbusiness30@gmail.com`.
 - **Folder Structure**: Flutter app moved to `app/` subdirectory; website remains in `website/`. CI/CD workflows updated accordingly.
 - **CI/CD**: Updated `actions/setup-java` to v5, added `working-directory: app` to CI jobs, removed failing `java-kotlin` and `swift` CodeQL matrix entries, deploy-pages uses `peaceiris/actions-gh-pages@v4`.
 - **Onboarding**: Changed placeholder name from "Jay" to "Alex" in onboarding hint text.
+- Bottom navigation menu streamlined to 5 core items (Home, Timetable, Expenses, Reports, Settings), removing Study Lock from menu per user request.
+- GitHub repository remotes, badges, and documentation updated to `https://github.com/Itzjay169/Flowra`.
+- Live website published at `https://itzjay169.github.io/Flowra/`.
 
-### Fixed
+#### Fixed
 - **Study Lock Permission Cards**: All permission descriptions now explain Android 13+ restricted settings behavior honestly.
 - **Website Horizontal Overflow**: Fixed CSS grid `minmax` causing overflow on small screens (320px).
 - **Website Mobile Menu**: Hamburger menu now works correctly at all breakpoints.
@@ -35,22 +57,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-### Added
-- **Exclusive Home Page Study Lock Dashboard**: Moved Study Lock exclusively to Home page with a live interactive status shield card, remaining countdown, and quick action launcher.
-- **Timetable Scrolling Button Labels**: Added `ScrollingButtonLabel` with auto-marquee animation and smooth horizontal scrolling so button and subject menu names are fully readable without truncation.
-- **Vexora Technology Company Profile & Branding**: Added Vexora Technology official logo, mission statement ("Made by Vexora Technology to help students"), company overview, and developer Jay attribution.
-- **Updated Copyright Claim**: Updated copyright claims across app, website, and license to Vexora Technology & Jay.
+### [1.1.0] - 2026-10-14
 
-### Changed
-- Bottom navigation menu streamlined to 5 core items (Home, Timetable, Expenses, Reports, Settings), removing Study Lock from menu per user request.
-- GitHub repository remotes, badges, and documentation updated to `https://github.com/Itzjay169/Flowra`.
-- Live website published at `https://itzjay169.github.io/Flowra/`.
-
----
-
-## [1.1.0] - 2026-10-14
-
-### Added
+#### Added
 - **Study Lock — Distraction Blocker**:
   - Optional "Enable Study Lock when task starts" toggle on study/focus tasks.
   - High-priority full-screen start notification with "Accept & Start Study Lock" and "Reject / Skip Lock" actions.
@@ -63,20 +72,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Particle confetti celebration dialog on focus session completion.
   - Dynamic Material 3 dark/light elevation and styling.
 
-### Changed
+#### Changed
 - SQLite database upgraded to version 3 with schema migration adding `enable_study_lock` to tasks and creating `blocked_apps`, `study_lock_sessions`, and `study_lock_attempts` tables.
 - Bottom navigation footer (`AppFooter`) expanded to 6 fixed navigation items.
 - Upgraded project release version to `1.1.0+2`.
 
-### Fixed
+#### Fixed
 - Exact alarm permission handling across Android 12–16 with graceful inexact fallback.
 - Session timer resilience across device reboot, app backgrounding, and timezone updates.
 
 ---
 
-## [1.0.0] - 2026-09-28
+### [1.0.0] - 2026-09-28
 
-### Added
+#### Added
 - **Study Timetable & Routine Planner**: Daily and weekly interactive timeline, subject filter chips, date navigation, and time collision detection.
 - **Strong & Exact Reminders**: High-priority offline notifications with Android exact alarm scheduling (`SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`) and reboot recovery via `RECEIVE_BOOT_COMPLETED`.
 - **Study Focus & Pomodoro Mode**: Distraction-free countdown timer with preset study durations (25m, 45m, 60m) and optional break intervals.
@@ -87,13 +96,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Automated CI/CD**: GitHub Actions pipeline for lint validation, test suite execution, and automated release artifact generation.
 - **Comprehensive Test Suite**: Unit and widget tests covering data models, provider logic, services, and core UI screens.
 
-### Changed
+#### Changed
 - Complete deep rebrand to **Flowra** (package `com.flowra.flowra`, custom branding, logos, app icons, and links).
 - Modularized bottom navigation app footer and updated copyright notices.
 - Release signing configuration via `key.properties`.
 
-### Fixed
-- Notification alarm scheduling and permission handling for Android 13/14+.
+#### Fixed
+- Notification alarm triggers for Android 13/14+ exact alarm policies.
 - Viewport overflow in `StudyFocusScreen` using responsive scroll view and adaptive spacing.
 - AndroidX and Jetifier build properties in `gradle.properties`.
 - Lint cleanups across all providers and screens.

@@ -1,366 +1,194 @@
-# Flowra ⏳💰
+# Flowraa ⏳💰
 
-[![CI/CD Pipeline](https://github.com/Itzjay169/Flowra/actions/workflows/ci.yml/badge.svg)](https://github.com/Itzjay169/Flowra/actions/workflows/ci.yml)
-[![Website](https://img.shields.io/badge/Website-Live-4F46E5?logo=google-chrome&logoColor=white)](https://itzjay169.github.io/Flowra/)
-[![Flutter Version](https://img.shields.io/badge/Flutter-3.5%2B-02569B?logo=flutter)](https://flutter.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CI/CD Pipeline](https://github.com/Itzjay169/Flowraa_App/actions/workflows/ci.yml/badge.svg)](https://github.com/Itzjay169/Flowraa_App/actions/workflows/ci.yml)
+![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
+![Language](https://img.shields.io/badge/Kotlin-2.3-7F52FF?logo=kotlin&logoColor=white)
+![UI](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
 
-**Flowra** is a fast, 100% offline-first Flutter mobile application crafted by **Vexora Technology** to help students and professionals succeed, developed by **Jay**. It unites an intelligent routine & timetable planner with exact alarm reminders, distraction-free Study Lock focus shielding, and an intuitive daily expense tracker.
+**Flowraa** is a fast, 100% offline-first native Android application crafted by **Vexora Technology** (Lead Developer: **Jay**). It combines a role-adaptive routine and timetable planner with exact alarm reminders, Study Lock distraction blocking, a Pomodoro focus timer, daily expense and monthly budget tracking, and visual reports.
 
 > **Zero Cloud. Zero Ads. Complete Privacy.**  
-> All schedules, routines, tasks, expenses, and budget records remain 100% on your device. The app operates completely without an internet connection and performs reliably across airplane mode, battery saver, app restarts, and system reboots.
->
-> 🌐 **Live Website**: [https://itzjay169.github.io/Flowra/](https://itzjay169.github.io/Flowra/)
+> All tasks, routines, Study Lock sessions, expenses, and budgets stay 100% on your device in a local Room SQLite database. The app works completely offline across airplane mode, battery saver, app restarts, and device reboots.
 
 ---
 
-<!-- VERSION_SECTION_START -->
-## 📦 Latest Version & Releases
+## 📦 Version
 
-> **Latest Release**: `v1.2.0` (Build 3) • **Date**: 2026-11-02  
-> 📥 **Direct Download**: [Flowra-v1.2.0.apk](https://itzjay169.github.io/Flowra/Flowra-v1.2.0.apk)  
-
-### Version History
-
-| Version | Build | Date | Download |
-|---|---|---|---|
-| `v1.2.0` | 3 | 2026-11-02 | [Flowra-v1.2.0.apk](https://itzjay169.github.io/Flowra/Flowra-v1.2.0.apk) |
-| `v1.1.0` | 2 | 2026-10-14 | [Flowra-v1.1.0.apk](https://github.com/Itzjay169/Flowra/releases/download/v1.1.0/Flowra-v1.1.0.apk) |
-| `v1.0.0` | 1 | 2026-09-28 | [Flowra-v1.0.0.apk](https://github.com/Itzjay169/Flowra/releases/download/v1.0.0/Flowra-v1.0.0.apk) |
-
-*See [CHANGELOG.md](CHANGELOG.md) and [releases.json](releases/releases.json) for full history.*
-<!-- VERSION_SECTION_END -->
+> **Current Release**: `1.0.0 — Flowraa (native Kotlin rewrite)` (`versionCode = 4`, package `com.flowra.flowra`)  
+> Release metadata is tracked in [CHANGELOG.md](CHANGELOG.md) and [releases/releases.json](releases/releases.json).
 
 ---
 
 ## ✨ Features
 
-### 📅 1. Routine & Timetable Planner
-- **Daily & Weekly Views**: Interactive horizontal date timeline with week selector and organized daily task cards.
-- **Role-Adaptive Subject & Category Filtering**: Personalized category sets for **Students**, **Working Professionals**, and general users (Work, Study, Meeting, Class, Assignment, Revision, Exam Prep, Errand, Exercise, Health, Family, Personal, Other).
-- **Date Picker Navigation**: Jump directly to any past or upcoming date with one tap.
-- **Task Management**: Subject tags, priority levels (*Normal*, *Important*, *Critical*), scheduled start/end times, and notes.
-- **Flexible Recurrence**: Set tasks to repeat *Once*, *Daily*, *Weekdays*, *Weekly*, or *Custom* days.
-- **Time Collision Detection**: Automatic schedule conflict checks that alert you before overlapping tasks are saved.
-- **Live Session Progress**: Real-time status badges (*Upcoming*, *Running* with live countdown, *Completed*, *Missed*, and *Skipped*).
-- **Instant Focus Mode**: Launch the Pomodoro focus timer directly from any task in Home or Timetable.
-
-### 🔔 2. Strong & Exact Reminders (100% Offline)
-- **High-Priority Channel**: Configured with Android `Importance.max` and `Priority.max` to break through quiet modes.
-- **Alarm-Style Reminders**: Utilizes Android exact alarm APIs (`exactAllowWhileIdle`) and `fullScreenIntent` for critical tasks.
-- **Pre-Alert Warnings**: Optional advance alerts 5, 10, or 15 minutes before scheduled start time.
-- **Interactive Notification Actions**:
-  - `▶ Start Now` — Transitions task status to *Running*.
-  - `⏰ Snooze 10m` — Reschedules alarm notification for 10 minutes later.
-  - `✓ Done` — Marks task completed directly from notification tray without opening app.
-- **Survives Device Reboot**: Android `BOOT_COMPLETED` receiver automatically reschedules all future alarms upon reboot or timezone shift.
-- **Do Not Disturb (DND) Guidance**: Built-in instructions and permission checkers to configure DND exceptions.
-
-### ⏱️ 3. Focus & Pomodoro Mode
-- **Distraction-Free Focus Timer**: Full-screen minimalist interface with animated circular progress indicator.
-- **Pomodoro Presets**: 25m Standard Focus, 45m Deep Work, 60m Intensive, plus 5m & 15m Break intervals, and Custom minute input.
-- **Task Linking**: Connect any scheduled task to the timer; automatically marks the task completed upon session finish.
-- **Early Completion**: Mark sessions completed early with tactile haptic feedback.
-- **Motivational Focus Quotes**: Encouraging, rotating quotes throughout your focus sessions.
-
-### 💳 4. Daily Expense & Budget Tracker
-- **Fast Logging**: Quick-add dialog with categorized tagging (Food, Travel, College, Recharge / Internet, Shopping, Entertainment, Health, Other).
-- **Search & Filter Chips**: Instant search by note keyword or filter by category chips.
-- **Flexible Grouping**: View expenses grouped by **Day**, **Week**, or **Month**.
-- **Payment Method Tagging**: Record Cash, UPI, Card, or Other.
-- **Monthly Spending Limits**: Set your overall monthly budget with dynamic progress indicators.
-- **Proactive Budget Alerts**: Visual notifications when spending crosses 80% or exceeds 100% of your budget.
-- **Rich Spending Analytics**:
-  - Category breakdown with interactive pie charts.
-  - 30-day spending trends with line charts.
-  - Month-over-month spending comparisons.
-  - Top spending categories and highest expenditure day highlights.
-
-### 📊 5. Reports & Analytics
-- **Routine & Schedule Analytics**: Planned vs. completed tasks, completion rate %, streak counter, total focused hours, and weekly completion bar chart.
-- **Financial Analytics**: Daily average spending, remaining monthly budget, category expense bars, and automated financial insights.
-
-### 💾 6. Complete Data Privacy & Control
-- **100% Offline SQLite Storage**: Relational schema indexed for fast queries without cloud overhead or external dependencies.
-- **CSV Data Export**: One-tap export of expenses into clean CSV files saved directly to device storage.
-- **Safe Data Wipe**: Complete data purge option in Settings for complete user autonomy.
-- **No Background Telemetry**: Zero analytics SDKs, zero ad networks, zero cloud trackers.
-
-### 💖 7. Developer Support & Connection
-- **Support the Developer**: Transparent donation screen with preset amounts (₹10, ₹20, ₹50, ₹100) and custom amount.
-- **Direct UPI Deep-Linking**: Native Android UPI app selector (`upi://pay` compatible with Google Pay, PhonePe, Paytm, BHIM, Cred, etc.).
-- **Social Profiles**: Connect directly with Jay via GitHub and Instagram.
-
-### 🛡️ 8. Study Lock — Distraction Blocker (Offline)
-- **Automatic Distraction Shield**: When a study, class, or focus task begins, Flowra presents an interactive notification: `▶ Start Study Lock` or `✕ Not Now`.
-- **Dual-Engine Offline Enforcement**:
-  - **Foreground Service**: Lightweight `UsageStatsManager` polling loop (500ms) with persistent notification countdown.
-  - **Accessibility Service Fallback**: Ultra-fast event-driven interceptor (<150ms) using `TYPE_WINDOW_STATE_CHANGED` that immediately sends the device to the Home screen and launches the barrier.
-- **Full-Screen Focus Barrier (`StudyLockOverlayActivity`)**:
-  - Immersive distraction barrier displaying *"Study Mode Active"*, the current task title, and live countdown timer `mm:ss`.
-  - Inspiring motivational focus quotes that rotate dynamically.
-  - Live blocked attempt counter tracking distraction resistance.
-  - Safe exit options: **Return to Flowra**, **Go to Home Screen**, and **End Study Session Early** (with confirmation dialog).
-- **Customizable Blocked Apps Manager**:
-  - Pre-seeded with popular distraction apps (Instagram, YouTube, TikTok, Snapchat, Facebook, Reddit, Twitter/X, Netflix, Hotstar, Prime Video, Free Fire, BGMI).
-  - Searchable installed app picker with live system package detection.
-  - One-tap toggle to block or unblock any app on the device.
-  - Custom app deletion and reset defaults options.
-- **Permission Health Check Diagnostic**:
-  - Live status cards for Usage Access, Overlay / Display Over Other Apps, Accessibility Service, and Battery Optimization Exemption.
-  - Direct deep-links to Android system settings for one-tap permission granting.
-- **Historical Session & Distraction Analytics**:
-  - Comprehensive history log of completed and early-ended sessions with timestamps.
-  - Timestamped attempt logs recording blocked package names and app titles.
-- **Delightful Celebration Effects**:
-  - Full-screen multi-color particle confetti celebration dialog with haptic feedback upon successfully finishing study sessions.
-  - Fluid animated status badges reflecting live session states.
+- **Onboarding & Role Selection**: 3-page setup flow with role-adaptive task categories (`Student`, `Working Professional`, `Other`), currency, optional monthly budget, and notification/exact alarm permission requests.
+- **Home Dashboard**: Live greeting, streak banner, Study Lock shield status card, next-up task card with live countdown, quick actions (`Add Task`, `Add Expense`, `Focus Timer`, `Study Lock`), today stats, and today's schedule.
+- **Timetable & Add/Edit Task**: Horizontal week selector, date picker, subject filter chips, swipe actions, repeat rules (`Once`, `Daily`, `Weekdays`, `Weekly`, `Custom` with 30-day recurring instance generation), priority levels, notification style selection, Study Lock toggle for study-type subjects, and time-collision detection.
+- **Exact Reminders (Offline)**:
+  - Four notification channels (`study_alerts_v2`, `task_alarm_alerts_v2`, `study_lock_prompt_v1`, `study_lock_active_v1`).
+  - `AlarmManager.setExactAndAllowWhileIdle` (with safe inexact fallback) and `fullScreenIntent` for alarm-style / critical reminders and Study Lock prompts.
+  - Optional 5, 10, or 15 minute pre-alerts.
+  - Inline background notification actions (`▶ Start Now`, `⏰ Snooze 10m`, `✓ Done`) powered by `BroadcastReceiver` + `goAsync()` without opening the app.
+  - Automatic rescheduling after reboot, package update, time change, timezone change, and locale change.
+- **Focus / Pomodoro Mode**: Presets (`25m`, `45m`, `60m` study; `5m`, `15m` break) plus custom dialog (`1–720m`), circular progress dial, task linking with auto-completion, early completion with haptics, rotating quotes, and confetti celebration dialog.
+- **Expenses & Budgets**: Today/This Month stat cards, monthly budget progress bar with 80% marker, Compose `Canvas` donut category chart, Vico 30-day curved spending trend line chart, top category & most expensive day tiles, Day/Week/Month grouping, search, category chips, add/edit/delete, and automatic 80% / 100% budget warning notifications.
+- **Reports & Analytics**: `Schedule` and `Money` tabs with stat grids, Vico weekly completed tasks bar chart (highlighting today), today's summary card, category breakdown bar chart, month-over-month comparison banner, and spending insight banner.
+- **Study Lock — Distraction Blocker**:
+  - `Status`, `Blocked`, and `History` tabs backed directly by Kotlin `StudyLockManager`, `StudyLockService` (500ms `UsageStatsManager` loop), `StudyLockAccessibilityService` (instant window state interceptor), and `StudyLockOverlayActivity`.
+  - Master shield toggle, enforcement mode banner (`Full Distraction Blocker` vs `Self-Discipline`), Android 13+ restricted-settings setup guide (`Open Flowraa App Info`), 6 permission health checks with deep links, searchable blocked-apps manager with installed-app picker & reset defaults, session history with expandable attempt logs, and confetti celebration on completion.
+- **Settings & CSV Export**: Notification & exact alarm permission tiles, DND tip, pre-alert toggle/time, profile name & role, Light/Dark/System theme mode, 5 switchable Astryx palettes (`Flowraa Indigo`, `Astryx Neutral`, `Astryx Matcha`, `Astryx Stone`, `Astryx Butter`), currency & monthly budget dialogs, CSV export (`flowraa_expenses_*.csv`, `flowraa_tasks_*.csv`) via Android Storage Access Framework / `MediaStore.Downloads`, Clear All Data wipe (re-seeding defaults), and `About Flowraa` displaying `BuildConfig.VERSION_NAME`.
+- **About the Developer & Support**: Vexora Technology intro card with GitHub & Instagram links, preset (`₹10`, `₹20`, `₹50`, `₹100`) and custom donation amounts, UPI chooser intent (`upi://pay`), copy UPI ID button & long-press, Vexora overview card, and version footer.
 
 ---
 
-## 🏗 Architecture & Tech Stack
+## 🛠 Tech Stack
 
-```
+| Layer | Technology |
+|---|---|
+| Language | 100% Kotlin (`2.3.21`), JDK 17 bytecode |
+| UI | Jetpack Compose, Material 3, Navigation Compose |
+| Architecture | MVVM (`ViewModel` + `StateFlow`), Repositories |
+| Dependency Injection | Hilt (`2.58`) |
+| Database | Room (`2.8.5`, `flowra.db` v4 with v1–v3 & `timecash.db` migration) |
+| Preferences | `SharedPreferences` (`flowra_settings_prefs` + `flowra_study_lock_prefs`) |
+| Scheduling & Alerts | `AlarmManager`, `NotificationCompat`, `BroadcastReceiver` |
+| Charts | Vico `2.5.1` (`compose-m3`) + Compose `Canvas` donut chart |
+| Date / Time | `java.time` (offline) |
+| Typography | Bundled static `.ttf` fonts in `res/font/` (`Figtree`, `DM Sans`, `Montserrat`, `Outfit`) |
+| Build System | Gradle Kotlin DSL (`9.3.0`) + Version Catalog (`gradle/libs.versions.toml`), `minSdk 26`, `compileSdk 36`, `targetSdk 36` |
+| Testing | JUnit 4, Robolectric `4.18.1`, Compose UI Test (`ui-test-junit4`) |
+
+---
+
+## 🏗 Architecture Tree
+
+```text
 Flowraa_app/
-├── .github/workflows/                 # CI/CD pipeline configuration
-│   └── ci.yml                         # Lint, test, build, release
-├── android/                           # Native Android platform code
-│   └── app/src/main/
-│       ├── AndroidManifest.xml        # Permissions & service declarations
-│       ├── kotlin/.../MainActivity.kt # MethodChannel bridge
-│       ├── kotlin/.../StudyLockService.kt # Foreground blocker service
-│       ├── kotlin/.../StudyLockAccessibilityService.kt # Event interceptor
-│       ├── kotlin/.../StudyLockOverlayActivity.kt # Focus barrier UI
-│       └── res/                       # Resources & themes
-├── assets/                            # App icons & images
-├── ios/                               # iOS platform (future)
-├── lib/                               # Dart source code
-│   ├── main.dart                      # App entry point & Provider tree
-│   ├── design_system/                 # Astryx tokens & components
-│   ├── models/                        # Data models (Task, Expense, Budget, StudyLock)
-│   ├── services/                      # Core services (DB, notifications, native bridge)
-│   ├── providers/                     # State management (Provider pattern)
-│   ├── screens/                       # UI screens (Home, Timetable, Expenses, etc.)
-│   ├── utils/                         # Constants, helpers, theme
-│   └── widgets/                       # Shared widgets (footer, celebrations, cards)
-├── test/                              # Unit & widget tests
-├── releases/                          # Release metadata
-│   └── releases.json                  # Version catalog & checksums
-├── tools/                             # Release automation scripts
-│   ├── release.dart                   # Automated version bumper & builder
-│   ├── release.ps1                    # PowerShell helper
-│   └── release.sh                     # Bash helper
-├── .env.example                       # CI signing secret template
-├── analysis_options.yaml              # Lint rules
-├── pubspec.yaml                       # Flutter dependencies & version
-├── pubspec.lock                       # Locked dependency versions
-├── CHANGELOG.md                       # Version history
-├── LICENSE                            # MIT License
-├── SECURITY.md                        # Security policy
-└── README.md                          # This file
+├── .github/workflows/
+│   └── ci.yml                             # Lint, unit tests, APK/AAB build & tag release
+├── app/
+│   ├── build.gradle.kts                   # App config (versionName 1.0.0, versionCode 4)
+│   ├── schemas/                           # Exported Room JSON schema (v4)
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml        # Permissions, services, activities, receivers
+│       │   ├── kotlin/com/flowra/flowra/
+│       │   │   ├── FlowraaApplication.kt  # Hilt root, Study Lock init & startup reschedule
+│       │   │   ├── MainActivity.kt        # Edge-to-edge host & notification deep links
+│       │   │   ├── StudyLock*.kt          # Manager, Service, Accessibility, Overlay, Receivers
+│       │   │   ├── core/                  # Constants, java.time/currency/recurrence helpers, BuildConfig version
+│       │   │   ├── data/                  # Room entities/DAOs/migrations, SharedPreferences, repositories
+│       │   │   ├── di/                    # Hilt modules & FlowraaEntryPoint
+│       │   │   ├── domain/                # Models & TaskNotificationScheduler interface
+│       │   │   ├── platform/              # AlarmManager scheduler, receivers, CSV ExportService
+│       │   │   └── ui/
+│       │   │       ├── theme/             # Astryx tokens (5 presets, 15 tones), FlowraaTheme
+│       │   │       ├── components/        # Astryx primitives, CommonWidgets, CelebrationDialog, AppFooter
+│       │   │       ├── navigation/        # FlowraaNavGraph & 5-tab MainShellScreen
+│       │   │       └── screens/           # onboarding, home, timetable, task, focus, expenses, reports, studylock, settings, donation
+│       │   └── res/                       # Bundled fonts, launcher icons, vexora_logo, strings, themes, accessibility XML
+│       └── test/kotlin/com/flowra/flowra/ # JUnit + Robolectric + Compose UI tests
+├── gradle/
+│   ├── libs.versions.toml                 # Centralized dependency versions
+│   └── wrapper/
+├── releases/
+│   └── releases.json                      # Native + legacy release metadata
+├── tools/
+│   ├── release.ps1                        # Gradle release helper (Windows PowerShell)
+│   └── release.sh                         # Gradle release helper (Linux/macOS/Git Bash)
+├── .env.example                           # CI signing secret template
+├── CHANGELOG.md                           # Version history
+├── DEVIATIONS.md                          # Documented native platform differences
+├── FEATURE_PARITY.md                      # Completed feature parity checklist
+└── README.md
 ```
 
-> The Flowra website is maintained in a separate repository: `https://github.com/VexoraTechnology/Flowraa_Web`.
+> The companion website lives in a separate repository: [VexoraTechnology/Flowraa_Web](https://github.com/VexoraTechnology/Flowraa_Web).
 
 ---
 
-## 🔒 Android Permissions Rationale
+## 🔒 Android Permissions
 
 | Permission | Purpose |
-|------------|---------|
-| `POST_NOTIFICATIONS` | Send task reminders & study lock notifications on Android 13+ (API 33+). |
-| `SCHEDULE_EXACT_ALARM` | Fire routine & task reminders at the exact scheduled minute. |
+|---|---|
+| `POST_NOTIFICATIONS` | Task reminders, pre-alerts, budget warnings, and Study Lock notifications (Android 13+). |
+| `SCHEDULE_EXACT_ALARM` | Trigger task reminders at the exact scheduled minute. |
 | `USE_EXACT_ALARM` | Exact alarms on Android 14+ for alarm/reminder apps. |
-| `RECEIVE_BOOT_COMPLETED` | Reschedule pending alarms and restore study sessions after device reboot. |
-| `USE_FULL_SCREEN_INTENT` | Display full-screen heads-up reminder for critical tasks. |
-| `PACKAGE_USAGE_STATS` | Detect running foreground apps to trigger the Study Lock distraction barrier. |
-| `SYSTEM_ALERT_WINDOW` | Display full-screen distraction barrier overlay on top of blocked apps. |
-| `FOREGROUND_SERVICE` | Maintain persistent study lock countdown and background monitor. |
-| `FOREGROUND_SERVICE_SPECIAL_USE` | Compliant foreground service declaration for Android 14+ lock monitoring. |
-| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Prevent OS battery managers from killing the blocker during active study sessions. |
-| `BIND_ACCESSIBILITY_SERVICE` | Ultra-low-latency (<150ms) window state event interceptor fallback. |
-| `VIBRATE` & `WAKE_LOCK` | Ensure device vibrates and wakes screen at alarm time and session completion. |
-| `WRITE_EXTERNAL_STORAGE` | Export CSV expense report to storage (Android 9 and below). |
-| `READ_EXTERNAL_STORAGE` | Read storage files for compatibility (Android 12 and below). |
-| `INTERNET` | Open optional external UPI app intent or developer links. |
+| `RECEIVE_BOOT_COMPLETED` | Reschedule pending alarms and restore active Study Lock sessions after reboot. |
+| `USE_FULL_SCREEN_INTENT` | Show full-screen heads-up reminders for alarm-style/critical tasks and Study Lock prompts. |
+| `PACKAGE_USAGE_STATS` | Detect foreground apps during active Study Lock sessions (`UsageStatsManager`). |
+| `SYSTEM_ALERT_WINDOW` | Show the distraction barrier overlay over blocked apps. |
+| `FOREGROUND_SERVICE` | Keep the Study Lock monitor and timer notification running reliably. |
+| `FOREGROUND_SERVICE_SPECIAL_USE` | Android 14+ foreground service subtype declaration for distraction blocking. |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Prevent OS power savers from stopping active Study Lock sessions. |
+| `BIND_ACCESSIBILITY_SERVICE` | Optional event-driven window interceptor for fast redirection away from blocked apps. |
+| `VIBRATE` & `WAKE_LOCK` | Alarm vibration patterns and screen wake at reminder time. |
+| `WRITE_EXTERNAL_STORAGE` (`maxSdk 28`) | Legacy CSV export support on Android 9 and below. |
+| `READ_EXTERNAL_STORAGE` (`maxSdk 32`) | Legacy storage compatibility on Android 12 and below. |
+| `INTERNET` | External UPI intents and optional developer profile links (core app is 100% offline). |
 
 ---
 
-## 🚀 Building & Running
+## 🚀 Building & Testing
 
 ### Prerequisites
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.5.0 or newer)
-- [Android SDK](https://developer.android.com/) (minSdk 26, compileSdk 34+)
-- Java JDK 11 or 17
+- Android SDK (`minSdk 26`, `compileSdk 36`, `targetSdk 36`)
+- JDK 17+
 
-### 1. Install Dependencies
+### Common Gradle Commands
+
 ```bash
-flutter pub get
+# Build debug APK
+./gradlew assembleDebug
+
+# Run all unit & Compose UI tests (Robolectric)
+./gradlew testDebugUnitTest
+
+# Run Android Lint
+./gradlew lintDebug
+
+# Build release APK & AAB (uses key.properties if valid, otherwise debug signing)
+./gradlew assembleRelease bundleRelease
 ```
 
-### 2. Run Tests
-```bash
-flutter test
-```
+On Windows PowerShell, use `.\gradlew.bat` instead of `./gradlew`.
 
-### 3. Run on Connected Device / Emulator
-```bash
-flutter run
-```
+Outputs:
+- Debug APK: `app/build/outputs/apk/debug/app-debug.apk`
+- Release APK: `app/build/outputs/apk/release/app-release.apk`
+- Release AAB: `app/build/outputs/bundle/release/app-release.aab`
 
-### 4. Build Release APK
-To generate a standalone APK:
-```bash
-flutter build apk --release
-```
-The output APK file will be located at:
-`build/app/outputs/flutter-apk/app-release.apk`
-
-### 5. Build Android App Bundle (for Google Play Store)
-```bash
-flutter build appbundle --release
-```
-The output AAB file will be located at:
-`build/app/outputs/bundle/release/app-release.aab`
+### Signing Configuration
+CI reads `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS` secrets (see `.env.example`) to materialize `app/upload-keystore.jks` and `key.properties`. Never commit keystores or `key.properties`.
 
 ---
 
-## 💡 Tips for Best Reminder Reliability
+## 📦 Release Automation
 
-1. **Battery Optimization**: On devices running aggressive battery managers (Xiaomi/MIUI, OnePlus/OxygenOS, Samsung/OneUI), set Flowra battery usage to **"Unrestricted"**.
-2. **Do Not Disturb**: Allow Flowra under **Settings → Sound & vibration → Do Not Disturb → Apps** so alarms can sound during focus hours.
-3. **Exact Alarms**: Grant the "Alarms & Reminders" permission when prompted on Android 12+.
-
----
-
-## 🚀 How to Release a New Version
-
-Flowra includes a single automated release command that bumps the version, builds the release APK, calculates the SHA-256 checksum, updates the changelog, syncs the website, and tags git automatically.
-
-### 4 Simple Steps to Release:
-
-1. **Run the release script**:
-   ```bash
-   # On Windows (PowerShell):
-   .\tools\release.ps1 -bump patch -notes "Added dark mode; Fixed notification alarm"
-
-   # Or using Dart directly (any OS):
-   dart run tools/release.dart --bump patch --notes "Added dark mode; Fixed notification alarm"
-   ```
-   *Options for `-bump`: `patch` (e.g. 1.0.0 -> 1.0.1), `minor` (1.0.0 -> 1.1.0), or `major` (1.0.0 -> 2.0.0).*
-
-2. **Push the commit and tag to GitHub**:
-   ```bash
-   git push origin main --tags
-   ```
-
-3. **GitHub Actions builds & publishes automatically**:
-   The CI pipeline detects the `v*` tag, verifies tests, builds signed binaries, and attaches `Flowra-v<version>.apk` to a new GitHub Release.
-
-4. **Website updates**:
-   Copy the updated `releases/releases.json` into the separate `Flowraa_Web` repository (`https://github.com/VexoraTechnology/Flowraa_Web`) to publish the new version and download entry on the website.
-
----
-
-## 🌐 Companion Website
-
-The static Flowra website lives in its own independent repository: [VexoraTechnology/Flowraa_Web](https://github.com/VexoraTechnology/Flowraa_Web).
-
----
-
-## 🧪 Code Quality & Automated Verification
-
-Flowra adheres to strict static analysis and testing standards to maintain zero dead code and high runtime stability:
-
-```bash
-# Verify static analysis across all files (zero warnings allowed)
-flutter analyze
-
-# Run the complete test suite (61/61 tests passing)
-flutter test
+```powershell
+# Windows PowerShell
+.\tools\release.ps1 -bump patch -notes "Updated feature; Fixed bug"
 ```
 
-- **Static Analysis**: Configured with strict linting (`flutter_lints`), passing with 0 warnings and 0 errors.
-- **Test Coverage**: 61 comprehensive tests covering Astryx design tokens & UI components, data models, providers, services, screens, widgets, and celebration animations.
-- **Offline Reliability**: Validated across device reboots and low-power states without network dependencies.
+```bash
+# Linux / macOS / Git Bash
+./tools/release.sh --bump patch --notes "Updated feature; Fixed bug"
+```
+
+Scripts bump `app/build.gradle.kts`, run `assembleRelease`, copy `releases/Flowraa-v<version>.apk`, and compute its SHA-256 checksum without creating git tags automatically.
 
 ---
 
-## 📋 Comprehensive Testing & Verification Checklist
+## 👨‍💻 Developer & Company
 
-Use this checklist to perform end-to-end quality assurance on any Android device or emulator:
+Crafted by **Vexora Technology** — *Innovating Today. Building Tomorrow.*  
+Lead Developer: **Jay** ([@Itzjay169](https://github.com/Itzjay169))
 
-### 1. Routine & Timetable Planner
-- [ ] **Task Creation**: Add tasks with title, category/subject, start/end time, and priority (*Normal*, *Important*, *Critical*).
-- [ ] **Collision Detection**: Attempt to save a task that overlaps an existing task's time slot; verify the conflict warning dialog appears.
-- [ ] **Recurrence Engines**: Verify recurring tasks (*Daily*, *Weekdays*, *Weekly*, *Custom days*) appear accurately across future dates on the timeline.
-- [ ] **Live Status Transitions**: Verify task card status dynamically changes from *Upcoming* to *Running* (with live countdown badge) and *Completed* / *Missed* / *Skipped*.
-
-### 2. Strong & Exact Reminders
-- [ ] **Exact Minute Precision**: Schedule an alarm reminder for 2 minutes ahead; lock device and verify alarm sounds and displays heads-up notification at the exact minute.
-- [ ] **Notification Actions**:
-  - Tap `▶ Start Now`: transitions task to *Running*.
-  - Tap `⏰ Snooze 10m`: reschedules notification for 10 minutes later.
-  - Tap `✓ Done`: marks task completed directly from notification shade without launching app.
-- [ ] **Reboot Survival**: Schedule future tasks, reboot device (`adb reboot`), and verify alarms are cleanly rescheduled by `StudyLockBootReceiver` without user intervention.
-
-### 3. Study Lock — Distraction Blocker
-- [ ] **Start-Time Prompt**: Schedule a task with *"Enable Study Lock when task starts"* enabled. At the start time, verify high-priority prompt appears with `[Start Study Lock]` and `[Not Now]`.
-- [ ] **Notification Start**: Tap `[Start Study Lock]` from notification shade; verify foreground service starts with persistent notification displaying remaining time.
-- [ ] **Manual Start**: Navigate to Study Lock tab in Flowra, select duration, and tap *"Start Study Lock"*.
-- [ ] **Barrier Enforcement (<150ms)**: With Study Lock running, attempt to open any blocked app (e.g. YouTube, Instagram, Reddit); verify `StudyLockOverlayActivity` appears almost instantaneously and returns to Home screen.
-- [ ] **Barrier Actions**:
-  - Tap *"Return to Flowra"*: brings Flowra to foreground.
-  - Tap *"Go to Home Screen"*: minimizes barrier and returns to launcher.
-  - Tap *"End Study Session Early"*: prompts confirmation dialog; ending early updates session status to `ended_early` and logs blocked attempts.
-- [ ] **Session Completion & Celebration**: Allow the session timer to reach 00:00; verify vibrant confetti particle animation, heavy haptic vibration, and completion dialog showing focused minutes and total blocked distractions.
-- [ ] **App Customization**: Open *"Blocked Apps"* tab; search installed device apps, toggle apps on/off, add custom installed package, and verify changes persist after app restart.
-- [ ] **Permission Health Checks**: Verify diagnostic cards show green checkmarks for Usage Access, Overlay, Accessibility, and Battery Optimization, and provide deep-links if disabled.
-
-### 4. Focus & Pomodoro Mode
-- [ ] **Preset Timers**: Run standard 25m Pomodoro, 45m Deep Work, and 60m Intensive sessions.
-- [ ] **Task Binding**: Start Focus Mode from a timetable task card; verify completing timer marks task completed in timetable.
-- [ ] **Early Finish**: Tap finish early; verify tactile haptic feedback and celebration dialog.
-
-### 5. Daily Expense & Budget Tracker
-- [ ] **Fast Logging**: Record expenses with category chips (Food, Travel, Recharge, etc.), payment method (Cash, UPI, Card), and notes.
-- [ ] **Dynamic Budget Alerts**: Set monthly budget; log expenses past 80% to verify orange alert banner, and past 100% to verify red exceeded warning.
-- [ ] **Timeline Grouping**: Switch between Day, Week, and Month views to verify accurate summation totals.
-- [ ] **Search & Filter**: Search expense notes by keyword and filter by category chips.
-
-### 6. Reports & Analytics
-- [ ] **Routine Analytics**: Verify completion rate %, streak counter, and weekly completion bar chart reflect logged timetable tasks.
-- [ ] **Expense Analytics**: Verify interactive category pie chart and daily average spending match actual expenses.
-
-### 7. 100% Offline & System Integrity
-- [ ] **Airplane Mode**: Enable Airplane Mode (Wi-Fi and Cellular off); verify all planner, timer, study blocker, and expense features function 100% without errors.
-- [ ] **CSV Data Export**: Go to Settings → Export Data; tap Export Expenses CSV and verify CSV file is saved to local storage with proper headers.
-- [ ] **Dark / Light Theme**: Toggle themes in Settings; verify all screens, cards, dialogs, and overlays render with high-contrast Material 3 tokens.
-
----
-
-## 👨‍💻 Developer & Credits
-
-Crafted with ❤️ by **Jay** ([@Itzjay169](https://github.com/Itzjay169)) for **Vexora Technology** to help students.
 - **GitHub**: [github.com/Itzjay169](https://github.com/Itzjay169)
 - **Instagram**: [@jay_dev._._](https://www.instagram.com/jay_dev._._)
-- **Repository**: [github.com/Itzjay169/Flowra](https://github.com/Itzjay169/Flowra)
-- **Live Website**: [https://itzjay169.github.io/Flowra/](https://itzjay169.github.io/Flowra/)
+- **Repository**: [github.com/Itzjay169/Flowraa_App](https://github.com/Itzjay169/Flowraa_App)
+- **Website Repo**: [github.com/VexoraTechnology/Flowraa_Web](https://github.com/VexoraTechnology/Flowraa_Web)
 
 ---
 
-## 🏢 About Vexora Technology
-
-Vexora Technology is a software development company dedicated to creating innovative digital products and smart technology solutions. We focus on web development, mobile applications, artificial intelligence, and custom software development.
-
-Our goal is to transform ideas into powerful, reliable, and user-friendly solutions that simplify everyday challenges and create meaningful digital experiences.
-
-Driven by innovation and creativity, we aim to build technology that makes a difference.
-
-**Vexora Technology — Innovating Today. Building Tomorrow.**
-
----
-
-## 📄 License & Copyright Claim
-© 2026 Vexora Technology. All rights reserved.  
-This project is open-source under the [MIT License](LICENSE).
+© 2026 Vexora Technology. All rights reserved.

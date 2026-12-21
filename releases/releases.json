@@ -1,5 +1,39 @@
 [
   {
+    "line": "native",
+    "version": "1.0.0",
+    "buildNumber": 4,
+    "releaseDate": "2026-12-22",
+    "title": "Flowraa v1.0.0 — Native Kotlin Rewrite",
+    "apkFileName": "Flowraa-v1.0.0.apk",
+    "fileSizeMb": 15.4,
+    "sha256": "1ab5cc437fa01e2bbeb4bb018975e8302b12894b826b768152b30527b4352fee",
+    "downloadUrl": "Flowraa-v1.0.0.apk",
+    "githubReleaseUrl": "https://github.com/Itzjay169/Flowraa_App",
+    "changes": {
+      "Added": [
+        "100% native Android Kotlin rewrite using Jetpack Compose, Material 3, Navigation Compose, MVVM (ViewModel + StateFlow), Hilt DI, Room (flowra.db v4), AlarmManager + NotificationCompat, java.time, Vico charts + Compose Canvas donut chart, and bundled offline fonts.",
+        "In-place upgrade support keeping package com.flowra.flowra with versionCode 4, migrating flowra.db (v1-v3) and timecash.db, and importing FlutterSharedPreferences on first launch.",
+        "Background notification actions (Start Now, Snooze 10m, Done) executed without launching the UI, plus boot, update, time, timezone, and locale alarm rescheduling.",
+        "Expandable Study Lock attempt logs from study_lock_attempts and Reset Defaults action on the Blocked Apps tab.",
+        "Gradle CI workflow (lintDebug, testDebugUnitTest, assembleRelease, bundleRelease) and Gradle release scripts producing Flowraa-v<version>.apk."
+      ],
+      "Changed": [
+        "Rebranded user-visible strings, theme preset label (Flowraa Indigo), CSV exports (flowraa_expenses_*.csv, flowraa_tasks_*.csv), and release artifacts from Flowra to Flowraa.",
+        "Reset versionName to 1.0.0 (versionCode 4) read exclusively from BuildConfig.",
+        "Added line discriminator ('native' / 'legacy') so the website can distinguish native and legacy releases."
+      ],
+      "Fixed": [
+        "Migrated StudyLockOverlayActivity back handling to ComponentActivity OnBackPressedCallback for Android 16+ predictive back compatibility.",
+        "Resolved all Android Lint errors (0 errors across lintDebug) and verified 75/75 unit and Compose UI tests."
+      ],
+      "Removed": [
+        "Legacy Dart/Flutter runtime, pubspec files, iOS scaffolding, GeneratedPluginRegistrant, and MethodChannel bridge."
+      ]
+    }
+  },
+  {
+    "line": "legacy",
     "version": "1.2.0",
     "buildNumber": 3,
     "releaseDate": "2026-11-02",
@@ -8,7 +42,7 @@
     "fileSizeMb": 61.8,
     "sha256": "e22af5d0093ef2d98014c80f13c131883674c8e558962cde028f4e9061cc1597",
     "downloadUrl": "Flowra-v1.2.0.apk",
-    "githubReleaseUrl": "https://github.com/Itzjay169/Flowraa",
+    "githubReleaseUrl": "https://github.com/Itzjay169/Flowra",
     "changes": {
       "Added": [
         "Meta Astryx Design System Integration: Upgraded every screen with Astryx Cards, Badges, Banners, Segmented Controls, Status Dots, Progress Bars, and Figma-bezel dark elevation rims.",
@@ -40,6 +74,7 @@
     }
   },
   {
+    "line": "legacy",
     "version": "1.1.0",
     "buildNumber": 2,
     "releaseDate": "2026-10-14",
@@ -72,6 +107,7 @@
     }
   },
   {
+    "line": "legacy",
     "version": "1.0.0",
     "buildNumber": 1,
     "releaseDate": "2026-09-28",
