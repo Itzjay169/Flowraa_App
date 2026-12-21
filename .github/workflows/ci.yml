@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Java Development Kit (JDK 17)
         uses: actions/setup-java@v5
@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Java Development Kit (JDK 17)
         uses: actions/setup-java@v5
@@ -95,14 +95,19 @@ jobs:
         run: |
           cp app/build/outputs/apk/release/app-release.apk "Flowraa-${{ github.ref_name }}.apk"
           cp app/build/outputs/bundle/release/app-release.aab "Flowraa-${{ github.ref_name }}.aab"
+          SHA256=$(sha256sum "Flowraa-${{ github.ref_name }}.apk" | awk '{print $1}')
+          echo "$SHA256  Flowraa-${{ github.ref_name }}.apk" > "Flowraa-${{ github.ref_name }}.apk.sha256"
+          printf "SHA-256: %s\n" "$SHA256" > RELEASE_BODY.md
 
       - name: Create GitHub Release on Tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           name: Flowraa ${{ github.ref_name }}
+          body_path: RELEASE_BODY.md
           files: |
             Flowraa-${{ github.ref_name }}.apk
+            Flowraa-${{ github.ref_name }}.apk.sha256
             Flowraa-${{ github.ref_name }}.aab
           generate_release_notes: true
           draft: false
