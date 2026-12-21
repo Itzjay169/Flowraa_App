@@ -21,6 +21,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.flowra.flowra.data.preferences.SettingsManager
 import com.flowra.flowra.ui.components.AppFooter
+import com.flowra.flowra.ui.screens.donation.DonationRoute
 import com.flowra.flowra.ui.screens.expenses.AddEditExpenseRoute
 import com.flowra.flowra.ui.screens.expenses.ExpensesRoute
 import com.flowra.flowra.ui.screens.focus.StudyFocusRoute
@@ -178,7 +179,9 @@ fun FlowraaAppRoot(
                 )
             }
             composable(FlowraaRoutes.DONATION) {
-                PlaceholderShellScreen(title = "About the Developer")
+                DonationRoute(
+                    onBack = { navController.popBackStack() },
+                )
             }
         }
     }
@@ -233,16 +236,5 @@ fun MainShellScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun PlaceholderShellScreen(title: String) {
-    val ax = LocalAstryxTheme.current
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = title, color = ax.textPrimary)
     }
 }
