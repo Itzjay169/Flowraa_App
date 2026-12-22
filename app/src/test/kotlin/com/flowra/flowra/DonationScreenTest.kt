@@ -84,7 +84,7 @@ class DonationScreenTest {
         composeRule.onNodeWithText("GitHub").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Instagram").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Thank you for your support! 🙏").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Flowraa • Version 1.0.0").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Flowraa • Version ${BuildConfig.VERSION_NAME}").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("© 2026 Vexora Technology. All rights reserved.").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Made with ❤️ in India").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("open-source", substring = true).assertDoesNotExist()

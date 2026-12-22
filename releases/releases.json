@@ -1,6 +1,31 @@
 [
   {
     "line": "native",
+    "version": "1.0.1",
+    "buildNumber": 5,
+    "releaseDate": "2026-12-22",
+    "title": "Flowraa v1.0.1 — Custom Study Lock Timing, Buttonless Overlay & In-App Updater",
+    "apkFileName": "Flowraa-v1.0.1.apk",
+    "fileSizeMb": 15.4,
+    "sha256": "",
+    "downloadUrl": "https://github.com/Itzjay169/Flowraa_App/releases/download/v1.0.1/Flowraa-v1.0.1.apk",
+    "githubReleaseUrl": "https://github.com/Itzjay169/Flowraa_App/releases/tag/v1.0.1",
+    "changes": {
+      "Added": [
+        "In-app GitHub Release updater checking on launch with download progress, SHA-256 verification, unknown-sources handling, Home update banner, and Settings Check for Updates row.",
+        "Custom Study Lock duration picker (Hours & Minutes, 1 min to 12 hours) with HH:MM:SS countdown formatting."
+      ],
+      "Changed": [
+        "Removed Return to Flowraa, Go to Home Screen, and End Study Session Early buttons from the Study Lock overlay.",
+        "Applied Astryx dark elevation polish and tabular numerals across timers and stat counters.",
+        "Bumped versionName to 1.0.1 (versionCode 5)."
+      ],
+      "Fixed": [],
+      "Removed": []
+    }
+  },
+  {
+    "line": "native",
     "version": "1.0.0",
     "buildNumber": 4,
     "releaseDate": "2026-12-22",

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.1] - 2026-12-22 — Custom Study Lock Duration, Buttonless Overlay & In-App Updater
+
+### Added
+- **In-App GitHub Release Updater**: Automatically checks public GitHub Releases on launch, compares semantic versions against `BuildConfig.VERSION_NAME`, displays a download progress dialog with SHA-256 integrity verification, handles Android unknown-sources permission, and launches the in-place APK installer via `FileProvider`. Also adds a persistent update banner on Home and a **Check for Updates** row in Settings.
+- **Custom Study Lock Timing**: Added a `Custom` duration option in Study Lock with Hours and Minutes inputs (`1 min` to `12 hours / 720 min`) and `HH:MM:SS` countdown formatting.
+
+### Changed
+- **Study Lock Overlay**: Removed `Return to Flowraa`, `Go to Home Screen`, and `End Study Session Early` buttons from the blocking overlay and updated the layout with Astryx dark elevation styling and tabular numerals (`tnum`).
+- **UI Polish**: Applied tabular numerals to timers and stat counters across Home and Study Lock.
+- **Version Bump**: Updated `versionName = "1.0.1"` (`versionCode = 5`).
+
+---
+
 ## [1.0.0] - 2026-12-22 — Flowraa (native Kotlin rewrite)
 
 ### Added

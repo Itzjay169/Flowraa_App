@@ -7,7 +7,7 @@ class SkeletonSanityTest {
     @Test
     fun appMetadata_matchesUpgradeSpec() {
         assertEquals("com.flowra.flowra", BuildConfig.APPLICATION_ID)
-        assertEquals("1.0.0", BuildConfig.VERSION_NAME)
-        assertEquals(4, BuildConfig.VERSION_CODE)
+        assertEquals("1.0.1", BuildConfig.VERSION_NAME)
+        assertEquals(5, BuildConfig.VERSION_CODE)
     }
 }

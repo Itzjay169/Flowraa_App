@@ -14,7 +14,7 @@
 
 ## 📦 Version
 
-> **Current Release**: `1.0.0 — Flowraa (native Kotlin rewrite)` (`versionCode = 4`, package `com.flowra.flowra`)  
+> **Current Release**: `1.0.1 — Study Lock custom timing, buttonless overlay & in-app updater` (`versionCode = 5`, package `com.flowra.flowra`)  
 > Release metadata is tracked in [CHANGELOG.md](CHANGELOG.md) and [releases/releases.json](releases/releases.json).
 
 ---
@@ -67,7 +67,7 @@ Flowraa_app/
 ├── .github/workflows/
 │   └── ci.yml                             # Lint, unit tests, APK/AAB build & tag release
 ├── app/
-│   ├── build.gradle.kts                   # App config (versionName 1.0.0, versionCode 4)
+│   ├── build.gradle.kts                   # App config (versionName 1.0.1, versionCode 5)
 │   ├── schemas/                           # Exported Room JSON schema (v4)
 │   └── src/
 │       ├── main/
