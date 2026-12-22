@@ -30,6 +30,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccessibilityNew
@@ -96,6 +97,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -508,11 +510,24 @@ private fun StudyLockStatusTab(
         if (state.liveState.isActive) {
             item(key = "active_lock_card") {
                 val live = state.liveState
-                val minutes = live.remainingSeconds / 60
-                val seconds = live.remainingSeconds % 60
-                val timeStr = "%02d:%02d".format(minutes, seconds)
+                val totalSec = live.remainingSeconds.coerceAtLeast(0L)
+                val hours = totalSec / 3600L
+                val minutes = (totalSec % 3600L) / 60L
+                val seconds = totalSec % 60L
+                val timeStr = if (hours > 0L) {
+                    "%02d:%02d:%02d".format(hours, minutes, seconds)
+                } else {
+                    "%02d:%02d".format(minutes, seconds)
+                }
+                val durationLabel = if (live.durationMinutes >= 60 && live.durationMinutes % 60 == 0) {
+                    "${live.durationMinutes / 60}h Session"
+                } else if (live.durationMinutes >= 60) {
+                    "${live.durationMinutes / 60}h ${live.durationMinutes % 60}m"
+                } else {
+                    "${live.durationMinutes}m Session"
+                }
                 val progress = if (live.durationMinutes > 0) {
-                    (1f - live.remainingSeconds.toFloat() / (live.durationMinutes * 60f)).coerceIn(0f, 1f)
+                    (1f - totalSec.toFloat() / (live.durationMinutes * 60f)).coerceIn(0f, 1f)
                 } else {
                     0f
                 }
@@ -540,7 +555,7 @@ private fun StudyLockStatusTab(
                                 isCompact = true,
                             )
                             AstryxBadge(
-                                label = "${live.durationMinutes}m Session",
+                                label = durationLabel,
                                 tone = AstryxTone.NEUTRAL,
                                 isCompact = true,
                             )
@@ -555,23 +570,24 @@ private fun StudyLockStatusTab(
                         )
                         Spacer(modifier = Modifier.height(AstryxSpacing.xl))
                         Box(
-                            modifier = Modifier.size(156.dp),
+                            modifier = Modifier.size(168.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             CircularProgressIndicator(
                                 progress = { progress },
                                 modifier = Modifier.fillMaxSize(),
-                                strokeWidth = 9.dp,
+                                strokeWidth = 10.dp,
                                 trackColor = ax.track,
                                 color = ax.accent,
                             )
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = timeStr,
-                                    fontSize = 34.sp,
+                                    fontSize = if (hours > 0L) 26.sp else 34.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = ax.textPrimary,
                                     letterSpacing = (-0.5).sp,
+                                    style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -1154,6 +1170,21 @@ private fun StartStudyLockBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var title by remember { mutableStateOf("Deep Focus Session") }
     var selectedDuration by remember { mutableIntStateOf(25) }
+    var isCustomSelected by remember { mutableStateOf(false) }
+    var customHoursText by remember { mutableStateOf("0") }
+    var customMinutesText by remember { mutableStateOf("35") }
+
+    val parsedHours = customHoursText.trim().toIntOrNull() ?: 0
+    val parsedMinutes = customMinutesText.trim().toIntOrNull() ?: 0
+    val customTotalMinutes = (parsedHours.coerceAtLeast(0) * 60) + parsedMinutes.coerceAtLeast(0)
+    val isCustomValid = customTotalMinutes in 1..720
+    val effectiveDuration = if (isCustomSelected) customTotalMinutes else selectedDuration
+    val canStart = !isCustomSelected || isCustomValid
+    val durationPreview = when {
+        effectiveDuration >= 60 && effectiveDuration % 60 == 0 -> "${effectiveDuration / 60}h"
+        effectiveDuration >= 60 -> "${effectiveDuration / 60}h ${effectiveDuration % 60}m"
+        else -> "$effectiveDuration min"
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -1174,7 +1205,15 @@ private fun StartStudyLockBottomSheet(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = ax.textPrimary,
+                    modifier = Modifier.weight(1f),
                 )
+                if (canStart) {
+                    AstryxBadge(
+                        label = durationPreview,
+                        tone = AstryxTone.ACCENT,
+                        isCompact = true,
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedTextField(
@@ -1194,12 +1233,18 @@ private fun StartStudyLockBottomSheet(
                 color = ax.textSecondary,
             )
             Spacer(modifier = Modifier.height(8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 listOf(15, 25, 45, 60, 90).forEach { mins ->
-                    val isSelected = selectedDuration == mins
+                    val isSelected = !isCustomSelected && selectedDuration == mins
                     FilterChip(
                         selected = isSelected,
-                        onClick = { selectedDuration = mins },
+                        onClick = {
+                            isCustomSelected = false
+                            selectedDuration = mins
+                        },
                         label = {
                             Text(
                                 text = "${mins}m",
@@ -1217,6 +1262,71 @@ private fun StartStudyLockBottomSheet(
                         ),
                     )
                 }
+                FilterChip(
+                    selected = isCustomSelected,
+                    onClick = { isCustomSelected = true },
+                    label = {
+                        Text(
+                            text = "Custom",
+                            color = if (isCustomSelected) ax.accent else ax.textPrimary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = ax.accentMuted,
+                        selectedLabelColor = ax.accent,
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        if (isCustomSelected) ax.accent else ax.border,
+                    ),
+                )
+            }
+            if (isCustomSelected) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    OutlinedTextField(
+                        value = customHoursText,
+                        onValueChange = { raw ->
+                            if (raw.length <= 2 && raw.all(Char::isDigit)) customHoursText = raw
+                        },
+                        singleLine = true,
+                        label = { Text("Hours") },
+                        placeholder = { Text("0") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        shape = RoundedCornerShape(AstryxRadius.element),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("studylock_custom_hours"),
+                    )
+                    OutlinedTextField(
+                        value = customMinutesText,
+                        onValueChange = { raw ->
+                            if (raw.length <= 3 && raw.all(Char::isDigit)) customMinutesText = raw
+                        },
+                        singleLine = true,
+                        label = { Text("Minutes") },
+                        placeholder = { Text("30") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        shape = RoundedCornerShape(AstryxRadius.element),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("studylock_custom_minutes"),
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = if (isCustomValid) {
+                        "Set custom duration: $durationPreview ($customTotalMinutes min)"
+                    } else {
+                        "Enter a duration between 1 minute and 12 hours (720 min)."
+                    },
+                    fontSize = 12.sp,
+                    color = if (isCustomValid) ax.textSecondary else ax.tone(AstryxTone.ERROR).text,
+                )
             }
             Spacer(modifier = Modifier.height(16.dp))
             if (!isFullBlockerReady) {
@@ -1237,7 +1347,11 @@ private fun StartStudyLockBottomSheet(
                 icon = Icons.Rounded.PlayArrow,
                 fillMaxWidth = true,
                 size = AstryxButtonSize.LG,
-                onClick = { onStart(title, selectedDuration) },
+                onClick = if (canStart) {
+                    { onStart(title, effectiveDuration) }
+                } else {
+                    null
+                },
             )
         }
     }

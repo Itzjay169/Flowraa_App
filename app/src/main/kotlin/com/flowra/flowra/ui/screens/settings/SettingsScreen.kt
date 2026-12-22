@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.LockClock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
@@ -199,6 +200,7 @@ fun SettingsRoute(
         onMonthlyBudgetSave = viewModel::setMonthlyBudget,
         onExportExpensesClick = viewModel::prepareExpensesCsvExport,
         onClearAllDataConfirm = viewModel::clearAllData,
+        onCheckForUpdates = viewModel::checkForUpdates,
         onOpenDonation = onOpenDonation,
         onOpenGithubProfile = {
             runCatching {
@@ -230,6 +232,7 @@ fun SettingsScreen(
     onMonthlyBudgetSave: (Double) -> Unit,
     onExportExpensesClick: () -> Unit,
     onClearAllDataConfirm: () -> Unit,
+    onCheckForUpdates: () -> Unit = {},
     onOpenDonation: () -> Unit,
     onOpenGithubProfile: () -> Unit,
 ) {
@@ -544,6 +547,29 @@ fun SettingsScreen(
                     elevation = AstryxElevation.LOW,
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
+                        AstryxItem(
+                            icon = Icons.Rounded.SystemUpdate,
+                            iconColor = if (state.availableUpdate != null) successColor else ax.accent,
+                            title = "Check for Updates",
+                            subtitle = if (state.availableUpdate != null) {
+                                "Flowraa v${state.availableUpdate.version} ready to download"
+                            } else {
+                                "${state.versionLabel} · GitHub Releases"
+                            },
+                            trailing = if (state.availableUpdate != null) {
+                                {
+                                    AstryxBadge(
+                                        label = "v${state.availableUpdate.version}",
+                                        tone = AstryxTone.SUCCESS,
+                                        isCompact = true,
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                            onClick = onCheckForUpdates,
+                        )
+                        AstryxDivider(modifier = Modifier.padding(start = 62.dp))
                         AstryxItem(
                             icon = Icons.Rounded.Favorite,
                             iconColor = ax.tone(AstryxTone.PINK).solid,

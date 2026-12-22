@@ -2,6 +2,8 @@ package com.flowra.flowra.ui.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.flowra.flowra.core.update.AppUpdateInfo
+import com.flowra.flowra.core.update.AppUpdateManager
 import com.flowra.flowra.data.preferences.SettingsManager
 import com.flowra.flowra.data.repository.ExpenseDashboardSnapshot
 import com.flowra.flowra.data.repository.ExpenseRepository
@@ -32,6 +34,7 @@ data class HomeUiState(
     val studyLockLiveState: StudyLockLiveState = StudyLockLiveState(),
     val blockedAppsCount: Int = 0,
     val permissions: PermissionStatus = PermissionStatus(),
+    val availableUpdate: AppUpdateInfo? = null,
     val now: LocalDateTime = LocalDateTime.now(),
 )
 
@@ -42,6 +45,7 @@ class HomeViewModel @Inject constructor(
     private val studyLockRepository: StudyLockRepository,
     private val settingsManager: SettingsManager,
     private val notificationScheduler: TaskNotificationScheduler,
+    private val appUpdateManager: AppUpdateManager,
 ) : ViewModel() {
 
     private val isLoading = MutableStateFlow(true)
@@ -57,6 +61,7 @@ class HomeViewModel @Inject constructor(
         studyLockRepository.liveState,
         studyLockRepository.blockedApps,
         studyLockRepository.permissions,
+        appUpdateManager.availableUpdate,
         clockTick,
     ) { values ->
         val loading = values[0] as Boolean
@@ -67,7 +72,8 @@ class HomeViewModel @Inject constructor(
         val lockState = values[5] as StudyLockLiveState
         val blockedApps = values[6] as List<*>
         val perms = values[7] as PermissionStatus
-        val now = values[8] as LocalDateTime
+        val update = values[8] as AppUpdateInfo?
+        val now = values[9] as LocalDateTime
 
         val activeBlockedCount = blockedApps
             .filterIsInstance<com.flowra.flowra.domain.model.BlockedApp>()
@@ -82,6 +88,7 @@ class HomeViewModel @Inject constructor(
             studyLockLiveState = lockState,
             blockedAppsCount = activeBlockedCount,
             permissions = perms,
+            availableUpdate = update,
             now = now,
         )
     }.stateIn(
@@ -89,6 +96,10 @@ class HomeViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = HomeUiState(),
     )
+
+    fun triggerUpdatePrompt() {
+        appUpdateManager.checkForUpdates(manual = true)
+    }
 
     init {
         loadData(initial = true)

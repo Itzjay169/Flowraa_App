@@ -74,6 +74,7 @@ class SettingsScreenTest {
         composeRule.onNodeWithText("Export Expenses as CSV").assertIsDisplayed()
         composeRule.onNodeWithText("Clear All Data").assertIsDisplayed()
         composeRule.onNodeWithText("About").assertIsDisplayed()
+        composeRule.onNodeWithText("Check for Updates").assertIsDisplayed()
         composeRule.onNodeWithText("About the Developer").assertIsDisplayed()
         composeRule.onNodeWithText("About Flowraa").assertIsDisplayed()
     }

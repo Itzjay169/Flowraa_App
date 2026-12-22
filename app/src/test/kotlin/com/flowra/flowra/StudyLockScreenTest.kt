@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.flowra.flowra.domain.model.BlockedApp
 import com.flowra.flowra.domain.model.PermissionStatus
@@ -103,17 +104,21 @@ class StudyLockScreenTest {
             .performScrollToNode(hasText("Permission Health Status"))
         composeRule.onNodeWithText("Permission Health Status").assertIsDisplayed()
 
-        // Start Study Lock via bottom sheet
+        // Start Study Lock via bottom sheet with Custom duration (1h 15m = 75m)
         composeRule.onNodeWithText("Start Study Lock", useUnmergedTree = true).performClick()
-        composeRule.onNodeWithText("45m").performClick()
+        composeRule.onNodeWithText("Custom").performClick()
+        composeRule.onNodeWithTag("studylock_custom_hours").performTextClearance()
+        composeRule.onNodeWithTag("studylock_custom_hours").performTextInput("1")
+        composeRule.onNodeWithTag("studylock_custom_minutes").performTextClearance()
+        composeRule.onNodeWithTag("studylock_custom_minutes").performTextInput("15")
         composeRule.onNodeWithText("Start Focus Session (Self-Discipline)").performClick()
 
         assertEquals("Deep Focus Session", startedTitle)
-        assertEquals(45, startedDuration)
+        assertEquals(75, startedDuration)
 
         composeRule.onNodeWithTag("studylock_status_list")
-            .performScrollToNode(hasText("45:00"))
-        composeRule.onNodeWithText("45:00").assertIsDisplayed()
+            .performScrollToNode(hasText("01:15:00"))
+        composeRule.onNodeWithText("01:15:00").assertIsDisplayed()
         composeRule.onNodeWithText("End Study Session Early").performClick()
         composeRule.onNodeWithText("End Study Session Early?").assertIsDisplayed()
         composeRule.onNodeWithText("End Session").performClick()

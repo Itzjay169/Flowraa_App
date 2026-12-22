@@ -19,8 +19,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.flowra.flowra.BuildConfig
+import com.flowra.flowra.core.update.AppUpdateManager
 import com.flowra.flowra.data.preferences.SettingsManager
 import com.flowra.flowra.ui.components.AppFooter
+import com.flowra.flowra.ui.components.AppUpdateDialog
 import com.flowra.flowra.ui.screens.donation.DonationRoute
 import com.flowra.flowra.ui.screens.expenses.AddEditExpenseRoute
 import com.flowra.flowra.ui.screens.expenses.ExpensesRoute
@@ -63,6 +66,7 @@ object FlowraaRoutes {
 @Composable
 fun FlowraaAppRoot(
     settingsManager: SettingsManager,
+    appUpdateManager: AppUpdateManager? = null,
     pendingDeepLinkRoute: String? = null,
     onDeepLinkConsumed: () -> Unit = {},
 ) {
@@ -78,6 +82,19 @@ fun FlowraaAppRoot(
             FlowraaRoutes.MAIN
         } else {
             FlowraaRoutes.ONBOARDING
+        }
+
+        if (appUpdateManager != null) {
+            val updateState by appUpdateManager.state.collectAsState()
+            AppUpdateDialog(
+                state = updateState,
+                currentVersion = BuildConfig.VERSION_NAME,
+                onUpdateNow = appUpdateManager::downloadAndInstall,
+                onInstallApk = appUpdateManager::installDownloaded,
+                onOpenBrowser = appUpdateManager::openDownloadInBrowser,
+                onCancelDownload = appUpdateManager::cancelDownload,
+                onDismiss = appUpdateManager::dismiss,
+            )
         }
 
         LaunchedEffect(pendingDeepLinkRoute, settings.isOnboardingComplete) {

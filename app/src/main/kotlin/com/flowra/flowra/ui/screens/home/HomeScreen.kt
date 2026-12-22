@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,6 +72,7 @@ import com.flowra.flowra.core.util.CurrencyHelper
 import com.flowra.flowra.core.util.DateTimeHelper
 import com.flowra.flowra.domain.model.Task
 import com.flowra.flowra.ui.components.AstryxBadge
+import com.flowra.flowra.ui.components.AstryxBanner
 import com.flowra.flowra.ui.components.AstryxCard
 import com.flowra.flowra.ui.components.AstryxCardVariant
 import com.flowra.flowra.ui.components.AstryxStatusDot
@@ -145,6 +148,7 @@ fun HomeRoute(
         onAddExpense = onAddExpense,
         onOpenFocus = { onOpenFocus(null) },
         onEditTask = onEditTask,
+        onUpdateClick = viewModel::triggerUpdatePrompt,
     )
 }
 
@@ -163,6 +167,7 @@ fun HomeScreen(
     onAddExpense: () -> Unit,
     onOpenFocus: () -> Unit,
     onEditTask: (Int) -> Unit,
+    onUpdateClick: () -> Unit = {},
 ) {
     val ax = LocalAstryxTheme.current
     val todayTasks = state.taskDashboard.todayTasks
@@ -219,6 +224,25 @@ fun HomeScreen(
                         fontSize = 27.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = (-0.6).sp,
+                    )
+                }
+            }
+
+            // In-app Update Available banner (visible if a newer GitHub Release exists)
+            state.availableUpdate?.let { updateInfo ->
+                item(key = "update_banner") {
+                    AstryxBanner(
+                        tone = AstryxTone.ACCENT,
+                        icon = Icons.Rounded.SystemUpdate,
+                        title = "Flowraa v${updateInfo.version} available",
+                        description = "Tap Update to download (${updateInfo.sizeMbLabel}) and install in place.",
+                        modifier = Modifier.padding(horizontal = AstryxSpacing.base, vertical = 6.dp),
+                        action = {
+                            PrimaryButton(
+                                label = "Update",
+                                onPressed = onUpdateClick,
+                            )
+                        },
                     )
                 }
             }
@@ -462,10 +486,15 @@ private fun StudyLockDashboardCard(
     val isLockActive = lockState.isActive
     val masterEnabled = state.settings.studyLockMasterEnabled
     val blockedCount = state.blockedAppsCount
-    val remainingSecs = lockState.remainingSeconds
-    val minutes = remainingSecs / 60
-    val seconds = remainingSecs % 60
-    val timeStr = String.format(Locale.US, "%02d:%02d", minutes, seconds)
+    val remainingSecs = lockState.remainingSeconds.coerceAtLeast(0L)
+    val hours = remainingSecs / 3600L
+    val minutes = (remainingSecs % 3600L) / 60L
+    val seconds = remainingSecs % 60L
+    val timeStr = if (hours > 0L) {
+        String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
+    } else {
+        String.format(Locale.US, "%02d:%02d", minutes, seconds)
+    }
 
     val tone = if (isLockActive) AstryxTone.PURPLE else AstryxTone.ACCENT
     val tc = ax.tone(tone)
@@ -558,8 +587,9 @@ private fun StudyLockDashboardCard(
                 Text(
                     text = timeStr,
                     color = tc.text,
-                    fontSize = 16.sp,
+                    fontSize = 15.5.sp,
                     fontWeight = FontWeight.ExtraBold,
+                    style = TextStyle(fontFeatureSettings = "tnum"),
                 )
             } else {
                 Text(

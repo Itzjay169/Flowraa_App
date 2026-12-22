@@ -418,6 +418,7 @@ fun StatCard(
             fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = (-0.5).sp,
+            style = TextStyle(fontFeatureSettings = "tnum"),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.flowra.flowra.core.update.AppUpdateManager
 import com.flowra.flowra.data.preferences.SettingsManager
 import com.flowra.flowra.ui.navigation.FlowraaAppRoot
 import com.flowra.flowra.ui.navigation.FlowraaRoutes
@@ -20,6 +21,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var settingsManager: SettingsManager
+
+    @Inject
+    lateinit var appUpdateManager: AppUpdateManager
 
     private var pendingDeepLinkRoute by mutableStateOf<String?>(null)
 
@@ -48,14 +52,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         pendingDeepLinkRoute = parseDeepLinkRoute(intent)
+        appUpdateManager.checkForUpdatesIfNeeded()
 
         setContent {
             FlowraaAppRoot(
                 settingsManager = settingsManager,
+                appUpdateManager = appUpdateManager,
                 pendingDeepLinkRoute = pendingDeepLinkRoute,
                 onDeepLinkConsumed = { pendingDeepLinkRoute = null },
             )
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        appUpdateManager.onAppResumed()
     }
 
     override fun onNewIntent(intent: Intent) {

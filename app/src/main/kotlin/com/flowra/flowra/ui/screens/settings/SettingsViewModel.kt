@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.flowra.flowra.core.update.AppUpdateInfo
+import com.flowra.flowra.core.update.AppUpdateManager
 import com.flowra.flowra.core.util.DateTimeHelper
 import com.flowra.flowra.core.version.AppVersionInfo
 import com.flowra.flowra.data.local.FlowraaDatabase
@@ -33,6 +35,7 @@ data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
     val permissions: PermissionStatus = PermissionStatus(),
     val versionLabel: String = "Version ${AppVersionInfo.versionName}",
+    val availableUpdate: AppUpdateInfo? = null,
 )
 
 sealed interface SettingsEvent {
@@ -47,6 +50,7 @@ class SettingsViewModel @Inject constructor(
     private val taskRepository: TaskRepository,
     private val expenseRepository: ExpenseRepository,
     private val notificationScheduler: TaskNotificationScheduler,
+    private val appUpdateManager: AppUpdateManager,
     private val database: FlowraaDatabase,
 ) : ViewModel() {
 
@@ -59,17 +63,23 @@ class SettingsViewModel @Inject constructor(
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsManager.settingsFlow,
         studyLockRepository.permissions,
-    ) { settings, permissions ->
+        appUpdateManager.availableUpdate,
+    ) { settings, permissions, availableUpdate ->
         SettingsUiState(
             settings = settings,
             permissions = permissions,
             versionLabel = "Version ${AppVersionInfo.versionName}",
+            availableUpdate = availableUpdate,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = SettingsUiState(),
     )
+
+    fun checkForUpdates() {
+        appUpdateManager.checkForUpdates(manual = true)
+    }
 
     init {
         refreshPermissions()
