@@ -36,6 +36,8 @@ jobs:
     name: Build Android Binaries (APK & AAB)
     needs: lint_and_test
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v6
