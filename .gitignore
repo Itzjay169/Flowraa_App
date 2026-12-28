@@ -12,7 +12,9 @@ local.properties
 key.properties
 **/key.properties
 *.jks
+*.jks.*
 *.keystore
+*.keystore.*
 *.p12
 *.key
 
