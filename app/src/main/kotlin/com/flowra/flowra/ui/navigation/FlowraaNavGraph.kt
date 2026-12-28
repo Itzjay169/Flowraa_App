@@ -1,5 +1,15 @@
 package com.flowra.flowra.ui.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.unit.IntOffset
+import com.flowra.flowra.ui.theme.AstryxMotion
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,6 +120,18 @@ fun FlowraaAppRoot(
         NavHost(
             navController = navController,
             startDestination = startDestination,
+            // Stops the window colour flashing through while two screens cross-fade
+            modifier = Modifier.background(LocalAstryxTheme.current.bgBody),
+            enterTransition = {
+                slideInHorizontally(tween(AstryxMotion.MEDIUM_MS, easing = AstryxMotion.standardEasing)) { it / 5 } +
+                    fadeIn(tween(AstryxMotion.FAST_MS))
+            },
+            exitTransition = { fadeOut(tween(AstryxMotion.FAST_MS, easing = AstryxMotion.exitEasing)) },
+            popEnterTransition = { fadeIn(tween(AstryxMotion.FAST_MS)) },
+            popExitTransition = {
+                slideOutHorizontally(tween(AstryxMotion.FAST_MS * 2, easing = AstryxMotion.exitEasing)) { it / 5 } +
+                    fadeOut(tween(AstryxMotion.FAST_MS * 2))
+            },
         ) {
             composable(FlowraaRoutes.ONBOARDING) {
                 OnboardingRoute(
@@ -213,6 +236,8 @@ fun MainShellScreen(
     onNavigateDonation: () -> Unit,
 ) {
     var currentTab by rememberSaveable { mutableIntStateOf(0) }
+    // Keeps each tab's scroll position, so entrances play once instead of on every switch
+    val tabStates = rememberSaveableStateHolder()
     val ax = LocalAstryxTheme.current
 
     Scaffold(
@@ -224,33 +249,43 @@ fun MainShellScreen(
             )
         },
     ) { innerPadding ->
-        Box(
+        AnimatedContent(
+            targetState = currentTab,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-        ) {
-            when (currentTab) {
-                0 -> HomeRoute(
-                    onAddTask = { onNavigateAddTask(null, null) },
-                    onEditTask = { id -> onNavigateAddTask(id, null) },
-                    onAddExpense = { onNavigateAddExpense(null) },
-                    onOpenFocus = onNavigateFocus,
-                    onOpenStudyLock = onNavigateStudyLock,
-                )
-                1 -> TimetableRoute(
-                    onAddTask = { dateStr -> onNavigateAddTask(null, dateStr) },
-                    onEditTask = { id -> onNavigateAddTask(id, null) },
-                    onFocusTask = onNavigateFocus,
-                )
-                2 -> ExpensesRoute(
-                    onAddExpense = { onNavigateAddExpense(null) },
-                    onEditExpense = { id -> onNavigateAddExpense(id) },
-                )
-                3 -> ReportsRoute()
-                4 -> SettingsRoute(
-                    onOpenStudyLock = onNavigateStudyLock,
-                    onOpenDonation = onNavigateDonation,
-                )
+            transitionSpec = {
+                val direction = if (targetState > initialState) 1 else -1
+                val slide = tween<IntOffset>(AstryxMotion.MEDIUM_MS, easing = AstryxMotion.standardEasing)
+                (slideInHorizontally(slide) { direction * it / 8 } + fadeIn(tween(AstryxMotion.FAST_MS)))
+                    .togetherWith(fadeOut(tween(AstryxMotion.FAST_MS / 2)))
+            },
+            label = "tabContent",
+        ) { tab ->
+            tabStates.SaveableStateProvider(tab) {
+                when (tab) {
+                    0 -> HomeRoute(
+                        onAddTask = { onNavigateAddTask(null, null) },
+                        onEditTask = { id -> onNavigateAddTask(id, null) },
+                        onAddExpense = { onNavigateAddExpense(null) },
+                        onOpenFocus = onNavigateFocus,
+                        onOpenStudyLock = onNavigateStudyLock,
+                    )
+                    1 -> TimetableRoute(
+                        onAddTask = { dateStr -> onNavigateAddTask(null, dateStr) },
+                        onEditTask = { id -> onNavigateAddTask(id, null) },
+                        onFocusTask = onNavigateFocus,
+                    )
+                    2 -> ExpensesRoute(
+                        onAddExpense = { onNavigateAddExpense(null) },
+                        onEditExpense = { id -> onNavigateAddExpense(id) },
+                    )
+                    3 -> ReportsRoute()
+                    4 -> SettingsRoute(
+                        onOpenStudyLock = onNavigateStudyLock,
+                        onOpenDonation = onNavigateDonation,
+                    )
+                }
             }
         }
     }

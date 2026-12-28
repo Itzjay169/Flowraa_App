@@ -298,12 +298,11 @@ data class PermissionStatus(
     val notification: Boolean = false,
     val exactAlarm: Boolean = false,
     val usageAccess: Boolean = false,
-    val accessibility: Boolean = false,
     val overlay: Boolean = false,
     val batteryOptimization: Boolean = false,
 ) {
     val enforcementMode: StudyLockEnforcementMode
-        get() = if ((usageAccess && overlay) || accessibility) {
+        get() = if (usageAccess && overlay) {
             StudyLockEnforcementMode.FULL_BLOCKER
         } else {
             StudyLockEnforcementMode.SELF_DISCIPLINE

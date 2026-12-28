@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.2] - 2026-12-28 — Usage Access-Only Study Lock, Motion Polish & Safety Allowlist
+
+### Added
+- **Motion System (`ui/motion`)**: Added animated `FocusRing`, card entrance choreography, live active-lock border, flame streak pulse, animated bottom navigation indicator, and smooth tab transitions respecting reduced-motion settings.
+- **Safety Allowlist (`neverBlocked`)**: System settings, System UI, package installer, permission controller, default dialer, and major UPI payment apps (Google Pay, PhonePe, Paytm, BHIM) can never be blocked during Study Lock.
+- **Privacy Policy Link & Alarm Permission Reschedule**: Added a Privacy Policy row in Settings and registered `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` to reschedule task alarms automatically.
+- **Emulator Test Workflow**: Added `.github/workflows/emulator-test.yml` and `tools/emulator_test.sh` for pre-release Android 14 verification.
+
+### Changed
+- **Removed Accessibility Service**: Study Lock now uses `UsageStatsManager` + `SYSTEM_ALERT_WINDOW` exclusively (`StudyLockAccessibilityService` and its XML config removed) for broader UPI/banking app compatibility and cleaner APK installs. Retained `INTERNET` and `REQUEST_INSTALL_PACKAGES` for the in-app GitHub Release updater.
+- **Minimal Permissions**: Removed unused `USE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, and legacy storage permissions.
+- **CI Release Guard**: Fails tag builds if the release APK is debug-signed.
+- **Version Bump**: Updated `versionName = "1.0.2"` (`versionCode = 6`).
+
+### Fixed
+- **Study Lock Edge Cases**: Preserved an explicitly empty blocked-apps list instead of refilling defaults, and capped elapsed session duration at the planned end time if found expired later.
+
+---
+
 ## [1.0.1] - 2026-12-22 — Custom Study Lock Duration, Buttonless Overlay & In-App Updater
 
 ### Added

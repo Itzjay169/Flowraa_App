@@ -1,5 +1,6 @@
 package com.flowra.flowra.ui.screens.timetable
 
+import com.flowra.flowra.ui.motion.entrance
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -24,7 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -350,10 +351,10 @@ fun TimetableScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = PaddingValues(bottom = 100.dp),
                             ) {
-                                items(
+                                itemsIndexed(
                                     items = filteredTasks,
-                                    key = { it.id ?: it.hashCode() },
-                                ) { task ->
+                                    key = { _, task -> task.id ?: task.hashCode() },
+                                ) { index, task ->
                                     val dismissState = rememberSwipeToDismissBoxState(
                                         confirmValueChange = { value ->
                                             if (value == SwipeToDismissBoxValue.EndToStart) {
@@ -363,6 +364,7 @@ fun TimetableScreen(
                                         },
                                     )
                                     SwipeToDismissBox(
+                                        modifier = Modifier.entrance(index),
                                         state = dismissState,
                                         enableDismissFromStartToEnd = false,
                                         backgroundContent = {

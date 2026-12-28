@@ -10,8 +10,6 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
-import android.text.TextUtils
-import com.flowra.flowra.StudyLockAccessibilityService
 import com.flowra.flowra.StudyLockManager
 import com.flowra.flowra.core.constants.AppConstants
 import com.flowra.flowra.data.local.FlowraaDatabase
@@ -282,7 +280,6 @@ class StudyLockRepository @Inject constructor(
             notification = notification,
             exactAlarm = exactAlarm,
             usageAccess = hasUsageStatsPermission(),
-            accessibility = isAccessibilityServiceEnabled(),
             overlay = Settings.canDrawOverlays(context),
             batteryOptimization = isIgnoringBatteryOptimizations(),
         )
@@ -294,10 +291,6 @@ class StudyLockRepository @Inject constructor(
 
     fun openUsageAccessSettings() {
         launchSettingsIntent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-    }
-
-    fun openAccessibilitySettings() {
-        launchSettingsIntent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
     }
 
     fun openOverlayPermissionSettings() {
@@ -323,13 +316,8 @@ class StudyLockRepository @Inject constructor(
     }
 
     fun openBatteryOptimizationSettings() {
-        val intent = Intent(
-            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-            Uri.parse("package:${context.packageName}"),
-        ).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        launchSafely(intent)
+        // The system list needs no permission; Google Play restricts the direct exemption prompt.
+        launchSettingsIntent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
     }
 
     fun openAppInfoSettings() {
@@ -361,7 +349,7 @@ class StudyLockRepository @Inject constructor(
 
         for (ri in resolveInfos) {
             val pkg = ri.activityInfo?.packageName ?: continue
-            if (pkg == context.packageName || !seenPackages.add(pkg)) continue
+            if (pkg == context.packageName || StudyLockManager.isNeverBlocked(pkg) || !seenPackages.add(pkg)) continue
 
             val appName = ri.loadLabel(pm)?.toString() ?: pkg
             val isSystem = (ri.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
@@ -387,23 +375,6 @@ class StudyLockRepository @Inject constructor(
             )
         }
         return mode == AppOpsManager.MODE_ALLOWED
-    }
-
-    private fun isAccessibilityServiceEnabled(): Boolean {
-        val expectedService = "${context.packageName}/${StudyLockAccessibilityService::class.java.name}"
-        val enabledServices = Settings.Secure.getString(
-            context.contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-        ) ?: return false
-
-        val splitter = TextUtils.SimpleStringSplitter(':')
-        splitter.setString(enabledServices)
-        while (splitter.hasNext()) {
-            if (splitter.next().equals(expectedService, ignoreCase = true)) {
-                return true
-            }
-        }
-        return false
     }
 
     private fun isIgnoringBatteryOptimizations(): Boolean {

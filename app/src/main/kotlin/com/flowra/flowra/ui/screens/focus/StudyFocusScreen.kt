@@ -1,5 +1,6 @@
 package com.flowra.flowra.ui.screens.focus
 
+import com.flowra.flowra.ui.motion.FocusRing
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +35,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -270,17 +270,11 @@ fun StudyFocusScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Box(
+                    FocusRing(
+                        progress = state.progress,
+                        running = state.isRunning,
                         modifier = Modifier.size(176.dp),
-                        contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator(
-                            progress = { state.progress },
-                            modifier = Modifier.fillMaxSize(),
-                            strokeWidth = 8.dp,
-                            trackColor = ax.track,
-                            color = ax.accent,
-                        )
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {

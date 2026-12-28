@@ -1,5 +1,12 @@
 package com.flowra.flowra.ui.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.flowra.flowra.ui.motion.clickSpark
+import com.flowra.flowra.ui.motion.liveBorder
+import com.flowra.flowra.ui.motion.popIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -107,11 +114,13 @@ fun TaskCard(
     val ax = LocalAstryxTheme.current
     val statusTone = taskStatusTone(task.status)
     val statusColors = ax.tone(statusTone)
+    var sparks by remember { mutableIntStateOf(0) }
 
     AstryxCard(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = AstryxSpacing.base, vertical = 5.dp),
+            .padding(horizontal = AstryxSpacing.base, vertical = 5.dp)
+            .liveBorder(task.isRunning, statusColors.solid),
         contentPadding = PaddingValues(14.dp),
         elevation = if (task.isRunning) AstryxElevation.LOW else AstryxElevation.NONE,
         customBorderColor = if (task.isRunning) statusColors.border else null,
@@ -198,36 +207,43 @@ fun TaskCard(
                 }
             }
 
-            when {
-                task.isUpcoming && onStart != null -> {
-                    IconButton(onClick = onStart) {
+            Box(modifier = Modifier.clickSpark(sparks, ax.tone(AstryxTone.SUCCESS).solid)) {
+                when {
+                    task.isUpcoming && onStart != null -> {
+                        IconButton(onClick = onStart) {
+                            Icon(
+                                imageVector = Icons.Rounded.PlayArrow,
+                                contentDescription = "Start Now",
+                                tint = ax.tone(AstryxTone.INFO).solid,
+                            )
+                        }
+                    }
+
+                    task.isRunning && onComplete != null -> {
+                        IconButton(
+                            onClick = {
+                                sparks++
+                                onComplete()
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = "Mark Complete",
+                                tint = ax.tone(AstryxTone.SUCCESS).solid,
+                            )
+                        }
+                    }
+
+                    else -> {
                         Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = "Start Now",
-                            tint = ax.tone(AstryxTone.INFO).solid,
+                            imageVector = taskStatusIcon(task.status),
+                            contentDescription = task.status,
+                            tint = statusColors.solid,
+                            modifier = Modifier
+                                .padding(start = 4.dp)
+                                .size(22.dp),
                         )
                     }
-                }
-
-                task.isRunning && onComplete != null -> {
-                    IconButton(onClick = onComplete) {
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = "Mark Complete",
-                            tint = ax.tone(AstryxTone.SUCCESS).solid,
-                        )
-                    }
-                }
-
-                else -> {
-                    Icon(
-                        imageVector = taskStatusIcon(task.status),
-                        contentDescription = task.status,
-                        tint = statusColors.solid,
-                        modifier = Modifier
-                            .padding(start = 4.dp)
-                            .size(22.dp),
-                    )
                 }
             }
         }
@@ -380,6 +396,7 @@ fun StatCard(
     color: Color? = null,
     subtitle: String? = null,
     onTap: (() -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     val ax = LocalAstryxTheme.current
     val cardColor = color ?: ax.accent
@@ -390,26 +407,30 @@ fun StatCard(
         elevation = AstryxElevation.LOW,
         onClick = onTap,
     ) {
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .background(
-                    cardColor.copy(alpha = if (ax.isDark) 0.18f else 0.12f),
-                    RoundedCornerShape(AstryxRadius.element),
+        if (leading != null) {
+            leading()
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .background(
+                        cardColor.copy(alpha = if (ax.isDark) 0.18f else 0.12f),
+                        RoundedCornerShape(AstryxRadius.element),
+                    )
+                    .border(
+                        1.dp,
+                        cardColor.copy(alpha = 0.25f),
+                        RoundedCornerShape(AstryxRadius.element),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = cardColor,
+                    modifier = Modifier.size(20.dp),
                 )
-                .border(
-                    1.dp,
-                    cardColor.copy(alpha = 0.25f),
-                    RoundedCornerShape(AstryxRadius.element),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = cardColor,
-                modifier = Modifier.size(20.dp),
-            )
+            }
         }
         Spacer(modifier = Modifier.height(AstryxSpacing.md))
         Text(
@@ -532,6 +553,7 @@ fun EmptyState(
         ) {
             Box(
                 modifier = Modifier
+                    .popIn()
                     .size(68.dp)
                     .background(ax.neutralFill, RoundedCornerShape(AstryxRadius.container))
                     .border(1.dp, ax.border, RoundedCornerShape(AstryxRadius.container)),

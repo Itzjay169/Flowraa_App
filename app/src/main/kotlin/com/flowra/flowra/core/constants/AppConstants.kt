@@ -12,6 +12,7 @@ object AppConstants {
     const val GITHUB_REPO_URL = "https://github.com/Itzjay169/Flowraa_App"
     const val GITHUB_PROFILE_URL = "https://github.com/Itzjay169"
     const val INSTAGRAM_URL = "https://www.instagram.com/jay_dev._._"
+    const val PRIVACY_POLICY_URL = "https://vexoratechnology.github.io/Flowraa_Web/#/privacy"
     const val DEVELOPER_NAME = "Vexora Technology"
     const val LEAD_DEVELOPER_NAME = "Jay"
     const val COMPANY_NAME = "Vexora Technology"

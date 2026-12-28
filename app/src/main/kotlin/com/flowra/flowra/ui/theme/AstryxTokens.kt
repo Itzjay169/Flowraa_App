@@ -80,9 +80,10 @@ object AstryxRadius {
 }
 
 object AstryxMotion {
-    const val FAST_MS = 125
-    const val MEDIUM_MS = 300
-    const val SLOW_MS = 700
+    // Meta Astryx motion tokens: --duration-fast / -medium / -slow
+    const val FAST_MS = 175
+    const val MEDIUM_MS = 410
+    const val SLOW_MS = 975
     val standardEasing = CubicBezierEasing(0.24f, 1.0f, 0.4f, 1.0f)
     val exitEasing = CubicBezierEasing(0.3f, 0.0f, 0.6f, 0.6f)
 }

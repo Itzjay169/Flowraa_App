@@ -1,5 +1,20 @@
 package com.flowra.flowra.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.IntOffset
+import com.flowra.flowra.ui.motion.GsapEase
+import kotlin.math.abs
+import kotlin.math.min
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -105,56 +120,75 @@ fun AppFooter(
             .background(ax.bgSurface),
     ) {
         AstryxDivider()
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 6.dp, bottom = navBottom)
                 .height(60.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppFooterConfig.items.forEachIndexed { index, item ->
-                val isSelected = index == currentIndex
-                val fg = if (isSelected) ax.accent else ax.textSecondary
-                val pillBg by animateColorAsState(
-                    targetValue = if (isSelected) ax.accentMuted else Color.Transparent,
-                    animationSpec = tween(
-                        durationMillis = AstryxMotion.FAST_MS,
-                        easing = AstryxMotion.standardEasing,
-                    ),
-                    label = "footerPillBg",
-                )
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(AstryxRadius.element))
-                        .semantics { contentDescription = item.tooltip }
-                        .clickable(role = Role.Tab) { onTabSelected(index) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Box(
+            val tabWidth = maxWidth / AppFooterConfig.items.size
+            // Like React Bits' GooeyNav: the leading edge moves faster than the trailing one.
+            val target = currentIndex.toFloat()
+            val lead by animateFloatAsState(target, spring(dampingRatio = 0.8f, stiffness = 600f), label = "tabLead")
+            val trail by animateFloatAsState(target, spring(dampingRatio = 0.9f, stiffness = 220f), label = "tabTrail")
+            val pillWidth = 56.dp
+            Box(
+                modifier = Modifier
+                    .offset {
+                        IntOffset((tabWidth * min(lead, trail) + (tabWidth - pillWidth) / 2).roundToPx(), 5.dp.roundToPx())
+                    }
+                    .width(pillWidth + tabWidth * abs(lead - trail))
+                    .height(30.dp)
+                    .background(ax.accentMuted, RoundedCornerShape(AstryxRadius.full)),
+            )
+            Row(modifier = Modifier.fillMaxSize()) {
+                AppFooterConfig.items.forEachIndexed { index, item ->
+                    val isSelected = index == currentIndex
+                    val fg by animateColorAsState(
+                        targetValue = if (isSelected) ax.accent else ax.textSecondary,
+                        animationSpec = tween(AstryxMotion.FAST_MS, easing = AstryxMotion.standardEasing),
+                        label = "tabColor",
+                    )
+                    val pop = remember { Animatable(1f) }
+                    LaunchedEffect(isSelected) {
+                        if (isSelected) {
+                            pop.snapTo(0.7f)
+                            pop.animateTo(1f, tween(AstryxMotion.MEDIUM_MS, easing = GsapEase.backOut))
+                        }
+                    }
+                    Column(
                         modifier = Modifier
-                            .background(pillBg, RoundedCornerShape(AstryxRadius.full))
-                            .padding(horizontal = if (isSelected) 14.dp else 8.dp, vertical = 4.dp),
-                        contentAlignment = Alignment.Center,
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(AstryxRadius.element))
+                            .semantics { contentDescription = item.tooltip }
+                            .clickable(role = Role.Tab) { onTabSelected(index) }
+                            .padding(top = 5.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Icon(
-                            imageVector = if (isSelected) item.activeIcon else item.icon,
-                            contentDescription = null,
-                            tint = fg,
-                            modifier = Modifier.size(21.dp),
+                        Box(modifier = Modifier.height(30.dp), contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (isSelected) item.activeIcon else item.icon,
+                                contentDescription = null,
+                                tint = fg,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .graphicsLayer {
+                                        scaleX = pop.value
+                                        scaleY = pop.value
+                                    },
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = item.label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = fg,
+                            fontSize = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         )
                     }
-                    Spacer(modifier = Modifier.height(3.dp))
-                    Text(
-                        text = item.label,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = fg,
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    )
                 }
             }
         }

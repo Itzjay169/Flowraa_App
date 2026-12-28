@@ -140,6 +140,10 @@ class StudyLockViewModel @Inject constructor(
                     stopTicker()
                     if (wasLockActive) {
                         wasLockActive = false
+                        // The foreground service usually ends the session before this screen's ticker does.
+                        if (System.currentTimeMillis() >= StudyLockManager.endTimeMillis - 1_000) {
+                            showCelebration(lastActiveTitle, lastActiveDurationMinutes, lastActiveAttempts)
+                        }
                         studyLockRepository.loadSessionHistory()
                     }
                 }
@@ -160,21 +164,25 @@ class StudyLockViewModel @Inject constructor(
                     val finishedAttempts = StudyLockManager.blockedAttemptsCount
                     wasLockActive = false
                     studyLockRepository.stopStudyLock(endedEarly = false, completed = true)
-                    auxState.update {
-                        it.copy(
-                            liveRemainingSecondsOverride = null,
-                            celebration = StudyLockCelebration(
-                                title = "Study Lock Completed! 🎉",
-                                subtitle = "Great job! You stayed focused on \"$finishedTitle\".",
-                                durationMinutes = finishedDuration,
-                                blockedAttempts = finishedAttempts,
-                            ),
-                        )
-                    }
+                    showCelebration(finishedTitle, finishedDuration, finishedAttempts)
                     break
                 }
                 delay(1_000L)
             }
+        }
+    }
+
+    private fun showCelebration(taskTitle: String, durationMinutes: Int, attempts: Int) {
+        auxState.update {
+            it.copy(
+                liveRemainingSecondsOverride = null,
+                celebration = StudyLockCelebration(
+                    title = "Study Lock Completed! 🎉",
+                    subtitle = "Great job! You stayed focused on \"$taskTitle\".",
+                    durationMinutes = durationMinutes,
+                    blockedAttempts = attempts,
+                ),
+            )
         }
     }
 
@@ -304,7 +312,6 @@ class StudyLockViewModel @Inject constructor(
     fun openNotificationSettings() = studyLockRepository.openNotificationSettings()
     fun openExactAlarmSettings() = studyLockRepository.openExactAlarmSettings()
     fun openUsageAccessSettings() = studyLockRepository.openUsageAccessSettings()
-    fun openAccessibilitySettings() = studyLockRepository.openAccessibilitySettings()
     fun openOverlayPermissionSettings() = studyLockRepository.openOverlayPermissionSettings()
     fun openBatteryOptimizationSettings() = studyLockRepository.openBatteryOptimizationSettings()
     fun openAppInfoSettings() = studyLockRepository.openAppInfoSettings()

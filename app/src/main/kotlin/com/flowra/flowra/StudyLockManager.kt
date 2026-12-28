@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.telecom.TelecomManager
 import android.util.Log
 import com.flowra.flowra.core.constants.AppConstants
 import com.flowra.flowra.di.FlowraaEntryPoint
@@ -73,6 +74,25 @@ object StudyLockManager {
     val defaultBlockedList: List<String> =
         AppConstants.defaultBlockedApps.map { it.packageName }
 
+    // Never blocked, even if listed: system screens (the user must always be able to
+    // turn Flowraa off or uninstall it), phone calls and UPI payment apps.
+    private val neverBlocked = mutableSetOf(
+        "com.android.settings",
+        "com.android.systemui",
+        "com.android.packageinstaller",
+        "com.google.android.packageinstaller",
+        "com.android.permissioncontroller",
+        "com.google.android.permissioncontroller",
+        "com.android.dialer",
+        "com.google.android.dialer",
+        "com.google.android.apps.nbu.paisa.user", // Google Pay
+        "com.phonepe.app",
+        "net.one97.paytm",
+        "in.org.npci.upiapp", // BHIM
+    )
+
+    fun isNeverBlocked(packageName: String): Boolean = packageName in neverBlocked
+
     fun initialize(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         isLockActive = prefs.getBoolean(KEY_IS_ACTIVE, false)
@@ -85,11 +105,12 @@ object StudyLockManager {
 
         val savedPackages = prefs.getStringSet(KEY_BLOCKED_PACKAGES, null)
         blockedPackages.clear()
-        if (!savedPackages.isNullOrEmpty()) {
-            blockedPackages.addAll(savedPackages)
-        } else {
-            blockedPackages.addAll(defaultBlockedList)
-        }
+        // null = never saved; an empty set means the user switched every app off.
+        blockedPackages.addAll(savedPackages ?: defaultBlockedList)
+
+        runCatching {
+            (context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager)?.defaultDialerPackage
+        }.getOrNull()?.let { neverBlocked.add(it) }
 
         if (isLockActive && System.currentTimeMillis() >= endTimeMillis) {
             Log.d(TAG, "Restored session has already expired. Stopping.")
@@ -115,11 +136,9 @@ object StudyLockManager {
         endTimeMillis = startTimeMillis + (durationMinutes * 60 * 1000L)
         blockedAttemptsCount = 0
 
-        if (!packagesToBlock.isNullOrEmpty()) {
+        if (packagesToBlock != null) {
             blockedPackages.clear()
             blockedPackages.addAll(packagesToBlock)
-        } else if (blockedPackages.isEmpty()) {
-            blockedPackages.addAll(defaultBlockedList)
         }
 
         saveState(context)
@@ -183,7 +202,7 @@ object StudyLockManager {
 
     fun isPackageBlocked(packageName: String): Boolean {
         if (!isLockActive || isPausedDueToPermission) return false
-        return blockedPackages.contains(packageName)
+        return packageName !in neverBlocked && packageName in blockedPackages
     }
 
     fun recordBlockedAttempt(context: Context, packageName: String) {
@@ -234,7 +253,10 @@ object StudyLockManager {
 
     fun getElapsedTimeSeconds(): Long {
         if (startTimeMillis == 0L) return 0L
-        val elapsed = (System.currentTimeMillis() - startTimeMillis) / 1000L
+        // Capped at the planned end: a session found expired hours later must not count those hours.
+        val now = System.currentTimeMillis()
+        val until = if (endTimeMillis > 0L) minOf(now, endTimeMillis) else now
+        val elapsed = (until - startTimeMillis) / 1000L
         return if (elapsed > 0) elapsed else 0L
     }
 

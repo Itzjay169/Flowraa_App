@@ -1,5 +1,10 @@
 package com.flowra.flowra.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.LaunchedEffect
+import com.flowra.flowra.ui.motion.GsapEase
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
@@ -117,8 +122,8 @@ fun AstryxCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
-        targetValue = if (onClick != null && isPressed && !reduceMotion) 0.985f else 1f,
-        animationSpec = tween(durationMillis = AstryxMotion.FAST_MS, easing = AstryxMotion.standardEasing),
+        targetValue = if (onClick != null && isPressed && !reduceMotion) 0.975f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "astryxCardScale",
     )
 
@@ -229,8 +234,8 @@ fun AstryxButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
-        targetValue = if (enabled && isPressed && !reduceMotion) 0.975f else 1f,
-        animationSpec = tween(durationMillis = AstryxMotion.FAST_MS, easing = AstryxMotion.standardEasing),
+        targetValue = if (enabled && isPressed && !reduceMotion) 0.95f else 1f,
+        animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium),
         label = "astryxButtonScale",
     )
 
@@ -633,11 +638,9 @@ fun AstryxProgressBar(
     val ax = LocalAstryxTheme.current
     val fillCol = customColor ?: ax.tone(tone).solid
     val clampedTarget = value.coerceIn(0f, 1f)
-    val animatedFill by animateFloatAsState(
-        targetValue = clampedTarget,
-        animationSpec = tween(durationMillis = AstryxMotion.MEDIUM_MS, easing = AstryxMotion.standardEasing),
-        label = "progressFill",
-    )
+    val fill = remember { Animatable(0f) }
+    LaunchedEffect(clampedTarget) { fill.animateTo(clampedTarget, tween(AstryxMotion.SLOW_MS, easing = GsapEase.expoOut)) }
+    val animatedFill = fill.value
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(

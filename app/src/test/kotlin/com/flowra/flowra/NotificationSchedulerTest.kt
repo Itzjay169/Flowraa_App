@@ -105,7 +105,7 @@ class NotificationSchedulerTest {
         val (_, alarmNotif) = AndroidTaskNotificationScheduler.buildNotificationForSpec(context, alarmSpec)
         assertEquals(AppConstants.ALARM_ALERT_CHANNEL_ID, alarmNotif.channelId)
         assertEquals(Notification.CATEGORY_ALARM, alarmNotif.category)
-        assertNotNull(alarmNotif.fullScreenIntent)
+        assertNull(alarmNotif.fullScreenIntent)
         assertEquals(3, alarmNotif.actions.size)
 
         val silentSpec = standardSpec.copy(
@@ -121,7 +121,7 @@ class NotificationSchedulerTest {
         )
         val (_, lockNotif) = AndroidTaskNotificationScheduler.buildNotificationForSpec(context, lockSpec)
         assertEquals(AppConstants.STUDY_LOCK_PROMPT_CHANNEL_ID, lockNotif.channelId)
-        assertNotNull(lockNotif.fullScreenIntent)
+        assertNull(lockNotif.fullScreenIntent)
         assertEquals(2, lockNotif.actions.size)
         assertEquals("🔒 Accept & Start Study Lock", lockNotif.actions[0].title.toString())
         assertEquals("✕ Reject / Skip Lock", lockNotif.actions[1].title.toString())

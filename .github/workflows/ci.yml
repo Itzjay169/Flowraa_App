@@ -37,7 +37,7 @@ jobs:
     needs: lint_and_test
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: write # lets the tag build create the GitHub Release
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v6
@@ -74,6 +74,18 @@ jobs:
 
       - name: Build Release APK
         run: ./gradlew assembleRelease --no-daemon
+
+      - name: Refuse to publish a debug-signed APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          CERTS=$("$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk)
+          echo "$CERTS"
+          if echo "$CERTS" | grep -q "CN=Android Debug"; then
+            echo "::error::APK is debug-signed. Check the four signing secrets."
+            exit 1
+          fi
 
       - name: Build Release App Bundle (AAB)
         run: ./gradlew bundleRelease --no-daemon

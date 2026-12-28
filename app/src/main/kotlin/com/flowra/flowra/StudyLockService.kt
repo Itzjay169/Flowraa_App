@@ -36,7 +36,8 @@ class StudyLockService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var isLoopRunning = false
     private var usageStatsManager: UsageStatsManager? = null
-    private var lastForegroundPackage: String? = null
+    // Time of the newest app switch already handled (0 = nothing read yet)
+    private var lastSeenEventTime = 0L
     private var lastNotificationUpdateSeconds: Long = -1
 
     private val monitoringRunnable = object : Runnable {
@@ -93,12 +94,13 @@ class StudyLockService : Service() {
     }
 
     private fun checkForegroundApp() {
-        if (usageStatsManager == null) return
+        val usm = usageStatsManager ?: return
 
         try {
-            val endTime = System.currentTimeMillis()
-            val startTime = endTime - 2500 // Last 2.5 seconds
-            val usageEvents = usageStatsManager!!.queryEvents(startTime, endTime)
+            val now = System.currentTimeMillis()
+            // The first poll looks back an hour, so an app that is already open is caught too.
+            val from = if (lastSeenEventTime == 0L) now - 60 * 60 * 1000L else lastSeenEventTime + 1
+            val usageEvents = usm.queryEvents(from, now)
             val event = UsageEvents.Event()
             var currentPackage: String? = null
 
@@ -108,18 +110,18 @@ class StudyLockService : Service() {
                     event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND
                 ) {
                     currentPackage = event.packageName
+                    lastSeenEventTime = event.timeStamp
                 }
             }
 
-            if (currentPackage != null && currentPackage != packageName) {
-                lastForegroundPackage = currentPackage
-                if (StudyLockManager.isPackageBlocked(currentPackage)) {
-                    Log.d(TAG, "Blocked app detected in foreground: $currentPackage")
-                    StudyLockManager.recordBlockedAttempt(this, currentPackage)
+            if (currentPackage != null && currentPackage != packageName &&
+                StudyLockManager.isPackageBlocked(currentPackage)
+            ) {
+                Log.d(TAG, "Blocked app detected in foreground: $currentPackage")
+                StudyLockManager.recordBlockedAttempt(this, currentPackage)
 
-                    // Launch overlay to block view
-                    launchOverlayActivity()
-                }
+                // Launch overlay to block view
+                launchOverlayActivity()
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error checking foreground app: ${e.message}")

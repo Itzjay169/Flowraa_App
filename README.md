@@ -14,7 +14,7 @@
 
 ## 📦 Version
 
-> **Current Release**: `1.0.1 — Study Lock custom timing, buttonless overlay & in-app updater` (`versionCode = 5`, package `com.flowra.flowra`)  
+> **Current Release**: `1.0.2 — Usage Access-only Study Lock, motion polish & safety allowlist` (`versionCode = 6`, package `com.flowra.flowra`)  
 > Release metadata is tracked in [CHANGELOG.md](CHANGELOG.md) and [releases/releases.json](releases/releases.json).
 
 ---
@@ -26,7 +26,7 @@
 - **Timetable & Add/Edit Task**: Horizontal week selector, date picker, subject filter chips, swipe actions, repeat rules (`Once`, `Daily`, `Weekdays`, `Weekly`, `Custom` with 30-day recurring instance generation), priority levels, notification style selection, Study Lock toggle for study-type subjects, and time-collision detection.
 - **Exact Reminders (Offline)**:
   - Four notification channels (`study_alerts_v2`, `task_alarm_alerts_v2`, `study_lock_prompt_v1`, `study_lock_active_v1`).
-  - `AlarmManager.setExactAndAllowWhileIdle` (with safe inexact fallback) and `fullScreenIntent` for alarm-style / critical reminders and Study Lock prompts.
+  - `AlarmManager.setExactAndAllowWhileIdle` (with safe inexact fallback) for alarm-style / critical reminders and Study Lock prompts.
   - Optional 5, 10, or 15 minute pre-alerts.
   - Inline background notification actions (`▶ Start Now`, `⏰ Snooze 10m`, `✓ Done`) powered by `BroadcastReceiver` + `goAsync()` without opening the app.
   - Automatic rescheduling after reboot, package update, time change, timezone change, and locale change.
@@ -34,8 +34,8 @@
 - **Expenses & Budgets**: Today/This Month stat cards, monthly budget progress bar with 80% marker, Compose `Canvas` donut category chart, Vico 30-day curved spending trend line chart, top category & most expensive day tiles, Day/Week/Month grouping, search, category chips, add/edit/delete, and automatic 80% / 100% budget warning notifications.
 - **Reports & Analytics**: `Schedule` and `Money` tabs with stat grids, Vico weekly completed tasks bar chart (highlighting today), today's summary card, category breakdown bar chart, month-over-month comparison banner, and spending insight banner.
 - **Study Lock — Distraction Blocker**:
-  - `Status`, `Blocked`, and `History` tabs backed directly by Kotlin `StudyLockManager`, `StudyLockService` (500ms `UsageStatsManager` loop), `StudyLockAccessibilityService` (instant window state interceptor), and `StudyLockOverlayActivity`.
-  - Master shield toggle, enforcement mode banner (`Full Distraction Blocker` vs `Self-Discipline`), Android 13+ restricted-settings setup guide (`Open Flowraa App Info`), 6 permission health checks with deep links, searchable blocked-apps manager with installed-app picker & reset defaults, session history with expandable attempt logs, and confetti celebration on completion.
+  - `Status`, `Blocked`, and `History` tabs backed directly by Kotlin `StudyLockManager`, `StudyLockService` (500ms `UsageStatsManager` loop) and `StudyLockOverlayActivity`.
+  - Master shield toggle, enforcement mode banner (`Full Distraction Blocker` vs `Self-Discipline`), Android 13+ restricted-settings setup guide (`Open Flowraa App Info`), 5 permission health checks with deep links, searchable blocked-apps manager with installed-app picker & reset defaults, session history with expandable attempt logs, and confetti celebration on completion.
 - **Settings & CSV Export**: Notification & exact alarm permission tiles, DND tip, pre-alert toggle/time, profile name & role, Light/Dark/System theme mode, 5 switchable Astryx palettes (`Flowraa Indigo`, `Astryx Neutral`, `Astryx Matcha`, `Astryx Stone`, `Astryx Butter`), currency & monthly budget dialogs, CSV export (`flowraa_expenses_*.csv`, `flowraa_tasks_*.csv`) via Android Storage Access Framework / `MediaStore.Downloads`, Clear All Data wipe (re-seeding defaults), and `About Flowraa` displaying `BuildConfig.VERSION_NAME`.
 - **About the Developer & Support**: Vexora Technology intro card with GitHub & Instagram links, preset (`₹10`, `₹20`, `₹50`, `₹100`) and custom donation amounts, UPI chooser intent (`upi://pay`), copy UPI ID button & long-press, Vexora overview card, and version footer.
 
@@ -67,7 +67,7 @@ Flowraa_app/
 ├── .github/workflows/
 │   └── ci.yml                             # Lint, unit tests, APK/AAB build & tag release
 ├── app/
-│   ├── build.gradle.kts                   # App config (versionName 1.0.1, versionCode 5)
+│   ├── build.gradle.kts                   # App config (versionName 1.0.2, versionCode 6)
 │   ├── schemas/                           # Exported Room JSON schema (v4)
 │   └── src/
 │       ├── main/
@@ -75,7 +75,7 @@ Flowraa_app/
 │       │   ├── kotlin/com/flowra/flowra/
 │       │   │   ├── FlowraaApplication.kt  # Hilt root, Study Lock init & startup reschedule
 │       │   │   ├── MainActivity.kt        # Edge-to-edge host & notification deep links
-│       │   │   ├── StudyLock*.kt          # Manager, Service, Accessibility, Overlay, Receivers
+│       │   │   ├── StudyLock*.kt          # Manager, Service, Overlay, Receivers
 │       │   │   ├── core/                  # Constants, java.time/currency/recurrence helpers, BuildConfig version
 │       │   │   ├── data/                  # Room entities/DAOs/migrations, SharedPreferences, repositories
 │       │   │   ├── di/                    # Hilt modules & FlowraaEntryPoint
@@ -86,7 +86,7 @@ Flowraa_app/
 │       │   │       ├── components/        # Astryx primitives, CommonWidgets, CelebrationDialog, AppFooter
 │       │   │       ├── navigation/        # FlowraaNavGraph & 5-tab MainShellScreen
 │       │   │       └── screens/           # onboarding, home, timetable, task, focus, expenses, reports, studylock, settings, donation
-│       │   └── res/                       # Bundled fonts, launcher icons, vexora_logo, strings, themes, accessibility XML
+│       │   └── res/                       # Bundled fonts, launcher icons, vexora_logo, strings, themes
 │       └── test/kotlin/com/flowra/flowra/ # JUnit + Robolectric + Compose UI tests
 ├── gradle/
 │   ├── libs.versions.toml                 # Centralized dependency versions
@@ -113,19 +113,16 @@ Flowraa_app/
 |---|---|
 | `POST_NOTIFICATIONS` | Task reminders, pre-alerts, budget warnings, and Study Lock notifications (Android 13+). |
 | `SCHEDULE_EXACT_ALARM` | Trigger task reminders at the exact scheduled minute. |
-| `USE_EXACT_ALARM` | Exact alarms on Android 14+ for alarm/reminder apps. |
 | `RECEIVE_BOOT_COMPLETED` | Reschedule pending alarms and restore active Study Lock sessions after reboot. |
-| `USE_FULL_SCREEN_INTENT` | Show full-screen heads-up reminders for alarm-style/critical tasks and Study Lock prompts. |
 | `PACKAGE_USAGE_STATS` | Detect foreground apps during active Study Lock sessions (`UsageStatsManager`). |
 | `SYSTEM_ALERT_WINDOW` | Show the distraction barrier overlay over blocked apps. |
 | `FOREGROUND_SERVICE` | Keep the Study Lock monitor and timer notification running reliably. |
 | `FOREGROUND_SERVICE_SPECIAL_USE` | Android 14+ foreground service subtype declaration for distraction blocking. |
-| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Prevent OS power savers from stopping active Study Lock sessions. |
-| `BIND_ACCESSIBILITY_SERVICE` | Optional event-driven window interceptor for fast redirection away from blocked apps. |
 | `VIBRATE` & `WAKE_LOCK` | Alarm vibration patterns and screen wake at reminder time. |
-| `WRITE_EXTERNAL_STORAGE` (`maxSdk 28`) | Legacy CSV export support on Android 9 and below. |
-| `READ_EXTERNAL_STORAGE` (`maxSdk 32`) | Legacy storage compatibility on Android 12 and below. |
-| `INTERNET` | External UPI intents and optional developer profile links (core app is 100% offline). |
+| `INTERNET` | Check public GitHub Releases and download APK updates in-app. |
+| `REQUEST_INSTALL_PACKAGES` | Launch the Android package installer when you choose to install a downloaded Flowraa update. |
+
+Flowraa uses no AccessibilityService: many UPI and banking apps refuse to run while a third-party one is enabled, and Google Play Protect can block website installs of apps that declare one.
 
 ---
 

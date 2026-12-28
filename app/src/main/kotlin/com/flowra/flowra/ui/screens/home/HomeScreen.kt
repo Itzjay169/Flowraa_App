@@ -1,5 +1,22 @@
 package com.flowra.flowra.ui.screens.home
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import com.flowra.flowra.ui.motion.FocusRing
+import com.flowra.flowra.ui.motion.SkyBackdrop
+import com.flowra.flowra.ui.motion.countUp
+import com.flowra.flowra.ui.motion.entrance
+import com.flowra.flowra.ui.motion.wipeReveal
+import com.flowra.flowra.ui.theme.isReducedMotionEnabled
+import kotlin.math.roundToInt
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -22,7 +39,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.EventNote
@@ -187,44 +204,48 @@ fun HomeScreen(
         ) {
             // Editorial Astryx header
             item(key = "header") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 8.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                Box {
+                    SkyBackdrop(hour = state.now.hour, modifier = Modifier.matchParentSize())
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 8.dp),
                     ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = DateTimeHelper.formatDate(state.now).uppercase(),
+                                color = ax.textSecondary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp,
+                            )
+                            AstryxBadge(
+                                label = "Offline",
+                                tone = AstryxTone.SUCCESS,
+                                showStatusDot = true,
+                                isCompact = true,
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = DateTimeHelper.formatDate(state.now).uppercase(),
-                            color = ax.textSecondary,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp,
-                        )
-                        AstryxBadge(
-                            label = "Offline",
-                            tone = AstryxTone.SUCCESS,
-                            showStatusDot = true,
-                            isCompact = true,
+                            text = DateTimeHelper.getGreeting(
+                                name = state.settings.userName,
+                                now = state.now,
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = ax.textPrimary,
+                            fontSize = 27.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = (-0.6).sp,
+                            modifier = Modifier.wipeReveal(),
                         )
                     }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = DateTimeHelper.getGreeting(
-                            name = state.settings.userName,
-                            now = state.now,
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = ax.textPrimary,
-                        fontSize = 27.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = (-0.6).sp,
-                    )
                 }
             }
 
@@ -259,30 +280,36 @@ fun HomeScreen(
 
             // Streak Banner
             item(key = "streak") {
-                StreakBannerCard(
-                    currentStreak = state.taskDashboard.streakStats.currentStreak,
-                    bestStreak = state.taskDashboard.streakStats.bestStreak,
-                    totalStudyHours = state.taskDashboard.streakStats.totalStudyHours,
-                )
+                Box(Modifier.entrance(1)) {
+                    StreakBannerCard(
+                        currentStreak = state.taskDashboard.streakStats.currentStreak,
+                        bestStreak = state.taskDashboard.streakStats.bestStreak,
+                        totalStudyHours = state.taskDashboard.streakStats.totalStudyHours,
+                    )
+                }
             }
 
             // Study Lock Shield Card
             item(key = "study_lock_card") {
-                StudyLockDashboardCard(
-                    state = state,
-                    onClick = onOpenStudyLock,
-                )
+                Box(Modifier.entrance(2)) {
+                    StudyLockDashboardCard(
+                        state = state,
+                        onClick = onOpenStudyLock,
+                    )
+                }
             }
 
             // Next Task Card
             item(key = "next_task") {
-                NextTaskCard(
-                    nextTask = state.taskDashboard.nextTask,
-                    state = state,
-                    onStart = { id -> onStartTask(id) },
-                    onComplete = { id -> onCompleteTask(id) },
-                    onFocus = { id -> onFocusTask(id) },
-                )
+                Box(Modifier.entrance(3)) {
+                    NextTaskCard(
+                        nextTask = state.taskDashboard.nextTask,
+                        state = state,
+                        onStart = { id -> onStartTask(id) },
+                        onComplete = { id -> onCompleteTask(id) },
+                        onFocus = { id -> onFocusTask(id) },
+                    )
+                }
             }
 
             // Quick Actions row
@@ -290,6 +317,7 @@ fun HomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .entrance(4)
                         .padding(horizontal = AstryxSpacing.base, vertical = AstryxSpacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(AstryxSpacing.sm),
                 ) {
@@ -330,24 +358,41 @@ fun HomeScreen(
                 val symbol = state.settings.currencySymbol
                 val dash = state.taskDashboard
                 val expDash = state.expenseDashboard
+                val done = countUp(dash.todayCompleted.toDouble()).roundToInt()
+                val spentToday = countUp(expDash.todayTotal)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .entrance(5)
                         .padding(horizontal = AstryxSpacing.md),
                 ) {
                     StatCard(
                         title = "Tasks Done",
-                        value = "${dash.todayCompleted}/${dash.todayTotal}",
+                        value = "$done/${dash.todayTotal}",
                         icon = Icons.Rounded.TaskAlt,
                         color = ax.tone(AstryxTone.SUCCESS).solid,
                         subtitle = if (dash.todayTotal > 0) {
                             "${(dash.todayCompletionRate * 100).toInt()}% complete"
                         } else null,
                         modifier = Modifier.weight(1f),
+                        leading = {
+                            FocusRing(
+                                progress = dash.todayCompletionRate.toFloat(),
+                                modifier = Modifier.size(40.dp),
+                                strokeWidth = 4.dp,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.TaskAlt,
+                                    contentDescription = null,
+                                    tint = ax.tone(AstryxTone.SUCCESS).solid,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        },
                     )
                     StatCard(
                         title = "Today's Spend",
-                        value = CurrencyHelper.formatCompact(expDash.todayTotal, symbol),
+                        value = CurrencyHelper.formatCompact(spentToday, symbol),
                         icon = Icons.Rounded.Payments,
                         color = ax.tone(AstryxTone.ORANGE).solid,
                         subtitle = "Month: ${CurrencyHelper.formatCompact(expDash.monthTotal, symbol)}",
@@ -383,12 +428,13 @@ fun HomeScreen(
                     )
                 }
             } else {
-                items(
+                itemsIndexed(
                     items = todayTasks,
-                    key = { it.id ?: it.hashCode() },
-                ) { task ->
+                    key = { _, task -> task.id ?: task.hashCode() },
+                ) { index, task ->
                     TaskCard(
                         task = task,
+                        modifier = Modifier.entrance(index),
                         onTap = { task.id?.let(onEditTask) },
                         onFocus = { onFocusTask(task.id) },
                         onStart = if (task.isUpcoming && task.id != null) {
@@ -413,6 +459,17 @@ private fun StreakBannerCard(
     val ax = LocalAstryxTheme.current
     val tone = if (currentStreak > 0) AstryxTone.ORANGE else AstryxTone.ACCENT
     val tc = ax.tone(tone)
+    // A small flame flicker while the streak is alive
+    val flame: State<Float> = if (currentStreak > 0 && !isReducedMotionEnabled()) {
+        rememberInfiniteTransition(label = "flame").animateFloat(
+            initialValue = 0.92f,
+            targetValue = 1.12f,
+            animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
+            label = "flameScale",
+        )
+    } else {
+        remember { mutableFloatStateOf(1f) }
+    }
 
     AstryxCard(
         modifier = Modifier
@@ -439,7 +496,13 @@ private fun StreakBannerCard(
                     },
                     contentDescription = null,
                     tint = tc.icon,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier
+                        .size(22.dp)
+                        .graphicsLayer {
+                            scaleX = flame.value
+                            scaleY = flame.value
+                            transformOrigin = TransformOrigin(0.5f, 1f)
+                        },
                 )
             }
             Spacer(modifier = Modifier.width(AstryxSpacing.md))

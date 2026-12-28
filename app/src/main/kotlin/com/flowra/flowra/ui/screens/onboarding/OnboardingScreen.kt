@@ -1,5 +1,7 @@
 package com.flowra.flowra.ui.screens.onboarding
 
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlin.math.abs
 import android.Manifest
 import android.app.AlarmManager
 import android.content.Context
@@ -241,6 +243,14 @@ fun OnboardingScreen(
                 ) {
                     Box(
                         modifier = Modifier
+                            // The artwork tilts and shrinks with the swipe, so it follows the finger
+                            .graphicsLayer {
+                                val offset = (pagerState.currentPage - index + pagerState.currentPageOffsetFraction)
+                                    .coerceIn(-1f, 1f)
+                                rotationZ = -14f * offset
+                                scaleX = 1f - 0.25f * abs(offset)
+                                scaleY = 1f - 0.25f * abs(offset)
+                            }
                             .size(112.dp)
                             .background(
                                 color = page.color.copy(alpha = 0.12f),

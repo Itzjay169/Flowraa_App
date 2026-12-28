@@ -514,7 +514,6 @@ class AndroidTaskNotificationScheduler @Inject constructor(
                             .setCategory(NotificationCompat.CATEGORY_ALARM)
                             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                             .setVibrate(ALARM_VIBRATION_PATTERN)
-                            .setFullScreenIntent(contentPi, true)
                             .setAutoCancel(false)
                             .setContentIntent(contentPi)
                             .addAction(0, "🔒 Accept & Start Study Lock", acceptPi)
@@ -557,7 +556,6 @@ class AndroidTaskNotificationScheduler @Inject constructor(
                         } else {
                             AppConstants.STUDY_ALERT_CHANNEL_ID
                         }
-                        val useFullScreen = isAlarmStyle || isCritical
                         val builder = NotificationCompat.Builder(context, channelId)
                             .setSmallIcon(R.drawable.ic_notification)
                             .setColor(NOTIFICATION_ACCENT_COLOR)
@@ -578,9 +576,6 @@ class AndroidTaskNotificationScheduler @Inject constructor(
                             )
                             .setAutoCancel(false)
                             .setContentIntent(contentPi)
-                        if (useFullScreen) {
-                            builder.setFullScreenIntent(contentPi, true)
-                        }
                         addStandardTaskActions(context, builder, taskId)
                         taskId to builder.build()
                     }

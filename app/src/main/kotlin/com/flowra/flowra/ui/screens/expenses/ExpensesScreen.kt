@@ -1,5 +1,7 @@
 package com.flowra.flowra.ui.screens.expenses
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.flowra.flowra.ui.motion.entrance
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -428,12 +430,13 @@ fun ExpensesScreen(
                             item(key = "group_header_${group.title}") {
                                 ExpenseGroupHeader(group = group, symbol = symbol)
                             }
-                            items(
+                            itemsIndexed(
                                 items = group.expenses,
-                                key = { e -> "expense_${e.id ?: e.hashCode()}_${group.title}" },
-                            ) { expense ->
+                                key = { _, e -> "expense_${e.id ?: e.hashCode()}_${group.title}" },
+                            ) { index, expense ->
                                 ExpenseCard(
                                     expense = expense,
+                                    modifier = Modifier.entrance(index),
                                     currencySymbol = symbol,
                                     onTap = { onEditExpense(expense) },
                                     onDelete = { pendingDelete = expense },

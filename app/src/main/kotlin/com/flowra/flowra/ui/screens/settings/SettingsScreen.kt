@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LockClock
 import androidx.compose.material.icons.rounded.Notifications
@@ -79,6 +80,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -237,6 +239,7 @@ fun SettingsScreen(
     onOpenGithubProfile: () -> Unit,
 ) {
     val ax = LocalAstryxTheme.current
+    val uriHandler = LocalUriHandler.current
     val settings = state.settings
     val perms = state.permissions
     val successColor = ax.tone(AstryxTone.SUCCESS).solid
@@ -576,6 +579,13 @@ fun SettingsScreen(
                             title = "About the Developer",
                             subtitle = "Connect & support",
                             onClick = onOpenDonation,
+                        )
+                        AstryxDivider(modifier = Modifier.padding(start = 62.dp))
+                        AstryxItem(
+                            icon = Icons.Rounded.PrivacyTip,
+                            title = "Privacy Policy",
+                            subtitle = "What stays on your phone",
+                            onClick = { runCatching { uriHandler.openUri(AppConstants.PRIVACY_POLICY_URL) } },
                         )
                         AstryxDivider(modifier = Modifier.padding(start = 62.dp))
                         AstryxItem(

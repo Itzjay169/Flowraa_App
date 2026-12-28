@@ -1,5 +1,7 @@
 package com.flowra.flowra.ui.screens.studylock
 
+import com.flowra.flowra.ui.motion.FocusRing
+import com.flowra.flowra.ui.motion.liveBorder
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -33,7 +35,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.Alarm
@@ -180,7 +181,6 @@ fun StudyLockRoute(
         },
         onOpenExactAlarm = viewModel::openExactAlarmSettings,
         onOpenUsageAccess = viewModel::openUsageAccessSettings,
-        onOpenAccessibility = viewModel::openAccessibilitySettings,
         onOpenOverlay = viewModel::openOverlayPermissionSettings,
         onOpenBatteryOptimization = viewModel::openBatteryOptimizationSettings,
         onSearchQueryChange = viewModel::updateSearchQuery,
@@ -207,7 +207,6 @@ fun StudyLockScreen(
     onRequestNotificationPermission: () -> Unit,
     onOpenExactAlarm: () -> Unit,
     onOpenUsageAccess: () -> Unit,
-    onOpenAccessibility: () -> Unit,
     onOpenOverlay: () -> Unit,
     onOpenBatteryOptimization: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
@@ -225,6 +224,7 @@ fun StudyLockScreen(
     var showStartSheet by remember { mutableStateOf(false) }
     var showAddAppSheet by remember { mutableStateOf(false) }
     var showEndEarlyDialog by remember { mutableStateOf(false) }
+    var showUsageDisclosure by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = ax.bgBody,
@@ -314,8 +314,7 @@ fun StudyLockScreen(
                     onOpenAppInfo = onOpenAppInfo,
                     onRequestNotificationPermission = onRequestNotificationPermission,
                     onOpenExactAlarm = onOpenExactAlarm,
-                    onOpenUsageAccess = onOpenUsageAccess,
-                    onOpenAccessibility = onOpenAccessibility,
+                    onOpenUsageAccess = { showUsageDisclosure = true },
                     onOpenOverlay = onOpenOverlay,
                     onOpenBatteryOptimization = onOpenBatteryOptimization,
                 )
@@ -370,6 +369,31 @@ fun StudyLockScreen(
         )
     }
 
+    if (showUsageDisclosure) {
+        AlertDialog(
+            onDismissRequest = { showUsageDisclosure = false },
+            title = { Text("Allow Usage Access?") },
+            text = {
+                Text(
+                    "While a Study Lock is running, Flowraa checks which app is on screen so it can " +
+                        "block the apps you chose. It records the name and time of blocked attempts. " +
+                        "This stays on your phone and is never sent anywhere.",
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { showUsageDisclosure = false }) { Text("Not now") }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showUsageDisclosure = false
+                        onOpenUsageAccess()
+                    },
+                ) { Text("Continue") }
+            },
+        )
+    }
+
     if (showStartSheet) {
         StartStudyLockBottomSheet(
             isFullBlockerReady = state.permissions.isFullBlockerReady,
@@ -411,7 +435,6 @@ private fun StudyLockStatusTab(
     onRequestNotificationPermission: () -> Unit,
     onOpenExactAlarm: () -> Unit,
     onOpenUsageAccess: () -> Unit,
-    onOpenAccessibility: () -> Unit,
     onOpenOverlay: () -> Unit,
     onOpenBatteryOptimization: () -> Unit,
 ) {
@@ -533,6 +556,7 @@ private fun StudyLockStatusTab(
                 }
 
                 AstryxCard(
+                    modifier = Modifier.liveBorder(true, ax.accent),
                     variant = AstryxCardVariant.TINTED,
                     tone = AstryxTone.PURPLE,
                     elevation = AstryxElevation.HIGH,
@@ -569,17 +593,11 @@ private fun StudyLockStatusTab(
                             color = ax.textPrimary,
                         )
                         Spacer(modifier = Modifier.height(AstryxSpacing.xl))
-                        Box(
-                            modifier = Modifier.size(168.dp),
-                            contentAlignment = Alignment.Center,
+                        FocusRing(
+                            progress = progress,
+                            running = true,
+                            modifier = Modifier.size(156.dp),
                         ) {
-                            CircularProgressIndicator(
-                                progress = { progress },
-                                modifier = Modifier.fillMaxSize(),
-                                strokeWidth = 10.dp,
-                                trackColor = ax.track,
-                                color = ax.accent,
-                            )
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = timeStr,
@@ -629,7 +647,7 @@ private fun StudyLockStatusTab(
                     tone = AstryxTone.WARNING,
                     icon = Icons.Rounded.SecurityUpdateWarning,
                     title = "Seeing \"App was denied access\"?",
-                    description = "Android 13+ locks Usage Access & Accessibility on sideloaded APKs by default. Tap below for safe setup steps, or keep using Self-Discipline Mode.",
+                    description = "Android 13+ can lock Usage Access for apps installed from an APK. Tap below for safe setup steps, or keep using Self-Discipline Mode.",
                     isCollapsible = true,
                     initiallyExpanded = true,
                     body = {
@@ -644,7 +662,7 @@ private fun StudyLockStatusTab(
                             StepGuideRow("1", "Tap the \"Open Flowraa App Info\" button below.")
                             StepGuideRow("2", "In the top-right corner, tap the 3 dots (⋮) menu.")
                             StepGuideRow("3", "Select \"Allow restricted settings\" and authenticate with your PIN/fingerprint.")
-                            StepGuideRow("4", "Return here and toggle \"Usage Access\" or \"Accessibility\" on.")
+                            StepGuideRow("4", "Return here and turn \"Usage Access\" on.")
                             Spacer(modifier = Modifier.height(10.dp))
                             AstryxCard(
                                 variant = AstryxCardVariant.MUTED,
@@ -728,19 +746,11 @@ private fun StudyLockStatusTab(
                     )
                     AstryxDivider(modifier = Modifier.padding(start = 62.dp))
                     PermissionRow(
-                        title = "Usage Access (Primary Detector)",
-                        subtitle = "Detects blocked apps. Android 13+ sideloaded APKs require App Info > Allow restricted settings.",
+                        title = "Usage Access",
+                        subtitle = "Sees which app is on screen during a Study Lock",
                         isGranted = perms.usageAccess,
                         onTap = onOpenUsageAccess,
                         icon = Icons.Rounded.DataUsage,
-                    )
-                    AstryxDivider(modifier = Modifier.padding(start = 62.dp))
-                    PermissionRow(
-                        title = "Accessibility Service (Fast Redirect)",
-                        subtitle = "Optional instant detector. Android 13+ sideloads require Allow restricted settings.",
-                        isGranted = perms.accessibility,
-                        onTap = onOpenAccessibility,
-                        icon = Icons.Rounded.AccessibilityNew,
                     )
                     AstryxDivider(modifier = Modifier.padding(start = 62.dp))
                     PermissionRow(
@@ -1334,7 +1344,7 @@ private fun StartStudyLockBottomSheet(
                     tone = AstryxTone.WARNING,
                     icon = Icons.Rounded.Info,
                     title = "Self-Discipline Mode",
-                    description = "Distraction blocking requires Usage Access or Accessibility. Your timer and focus sessions will still be tracked.",
+                    description = "Distraction blocking requires Usage Access and Display Over Other Apps. Your timer and focus sessions will still be tracked.",
                 )
                 Spacer(modifier = Modifier.height(16.dp))
             }
