@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Version Bump**: Updated `versionName = "1.0.2"` (`versionCode = 6`).
 
 ### Fixed
+- **Startup Crash After Onboarding**: Fixed a `NullPointerException` in `StudyLockRepository` where `_permissions = MutableStateFlow(checkPermissions())` wrote to `_permissions.value` before initialization completed; added null-safe system service lookups and a regression test (`StudyLockRepositoryTest`).
 - **Study Lock Edge Cases**: Preserved an explicitly empty blocked-apps list instead of refilling defaults, and capped elapsed session duration at the planned end time if found expired later.
 
 ---

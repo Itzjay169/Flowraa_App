@@ -50,7 +50,7 @@ class StudyLockRepository @Inject constructor(
     private val _sessionHistory = MutableStateFlow<List<StudyLockSession>>(emptyList())
     val sessionHistory: StateFlow<List<StudyLockSession>> = _sessionHistory.asStateFlow()
 
-    private val _permissions = MutableStateFlow(checkPermissions())
+    private val _permissions = MutableStateFlow(readPermissionStatus())
     val permissions: StateFlow<PermissionStatus> = _permissions.asStateFlow()
 
     val liveState: StateFlow<StudyLockLiveState> = StudyLockManager.liveState
@@ -263,26 +263,30 @@ class StudyLockRepository @Inject constructor(
         StudyLockManager.updateBlockedPackages(context, activePackages)
     }
 
-    fun checkPermissions(): PermissionStatus {
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    private fun readPermissionStatus(): PermissionStatus {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            nm.areNotificationsEnabled()
+            nm?.areNotificationsEnabled() ?: false
         } else {
             true
         }
         val exactAlarm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val am = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
-            am.canScheduleExactAlarms()
+            val am = context.getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager
+            am?.canScheduleExactAlarms() ?: false
         } else {
             true
         }
-        val status = PermissionStatus(
+        return PermissionStatus(
             notification = notification,
             exactAlarm = exactAlarm,
             usageAccess = hasUsageStatsPermission(),
             overlay = Settings.canDrawOverlays(context),
             batteryOptimization = isIgnoringBatteryOptimizations(),
         )
+    }
+
+    fun checkPermissions(): PermissionStatus {
+        val status = readPermissionStatus()
         _permissions.value = status
         return status
     }
@@ -359,7 +363,7 @@ class StudyLockRepository @Inject constructor(
     }
 
     private fun hasUsageStatsPermission(): Boolean {
-        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager ?: return false
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             appOps.unsafeCheckOpNoThrow(
                 AppOpsManager.OPSTR_GET_USAGE_STATS,
