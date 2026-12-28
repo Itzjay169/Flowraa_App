@@ -7,7 +7,7 @@
     "title": "Flowraa v1.0.2 — Usage Access-Only Study Lock, Motion Polish & Safety Allowlist",
     "apkFileName": "Flowraa-v1.0.2.apk",
     "fileSizeMb": 15.5,
-    "sha256": "5313b556eb94e60292a7c2cf8ddcad3b06b051d7bc5623a13caec46e58e3319c",
+    "sha256": "22f6041eaf444e27612f04c947b85708d499959a6815a57e15dcd04c99517473",
     "downloadUrl": "https://github.com/Itzjay169/Flowraa_App/releases/download/v1.0.2/Flowraa-v1.0.2.apk",
     "githubReleaseUrl": "https://github.com/Itzjay169/Flowraa_App/releases/tag/v1.0.2",
     "changes": {
@@ -25,6 +25,7 @@
       ],
       "Fixed": [
         "Fixed StudyLockRepository init NullPointerException crashing subsequent launches after onboarding.",
+        "Equalized Quick Actions and stat card heights, widened the Study Lock search bar, shortened truncated subtitles, and adjusted Expenses empty-state spacing.",
         "Preserved intentionally empty blocked-app selections and capped expired session elapsed time at planned duration."
       ],
       "Removed": [
