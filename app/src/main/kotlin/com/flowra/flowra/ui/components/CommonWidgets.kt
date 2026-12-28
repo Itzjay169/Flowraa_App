@@ -538,13 +538,14 @@ fun EmptyState(
     icon: ImageVector = Icons.Rounded.Inbox,
     buttonLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    verticalPadding: Dp = AstryxSpacing.xxl,
 ) {
     val ax = LocalAstryxTheme.current
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = AstryxSpacing.xl, vertical = AstryxSpacing.xxl),
+            .padding(horizontal = AstryxSpacing.xl, vertical = verticalPadding),
         contentAlignment = Alignment.Center,
     ) {
         Column(

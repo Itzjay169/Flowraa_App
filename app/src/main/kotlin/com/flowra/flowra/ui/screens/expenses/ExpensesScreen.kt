@@ -296,7 +296,7 @@ fun ExpensesScreen(
                 // Section header, grouping, search, category pills
                 item(key = "filters_header") {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionHeader(title = "Expenses")
+                        SectionHeader(title = "Recent Expenses")
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -408,6 +408,7 @@ fun ExpensesScreen(
                                 title = "No expenses yet",
                                 subtitle = "Tap + to log your first expense",
                                 icon = Icons.AutoMirrored.Rounded.ReceiptLong,
+                                verticalPadding = 16.dp,
                             )
                         }
                     }

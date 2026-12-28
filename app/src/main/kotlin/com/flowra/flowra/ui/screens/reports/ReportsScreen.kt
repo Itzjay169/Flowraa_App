@@ -2,9 +2,11 @@ package com.flowra.flowra.ui.screens.reports
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -190,53 +192,53 @@ private fun StudyReportTab(
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp),
                 ) {
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
                         StatCard(
                             title = "Planned",
                             value = "${state.plannedMonth}",
                             icon = Icons.Rounded.EventNote,
                             color = ax.accent,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                         StatCard(
                             title = "Completed",
                             value = "${state.completedMonth}",
                             icon = Icons.Rounded.TaskAlt,
                             color = successColor,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
                         StatCard(
                             title = "Missed",
                             value = "${state.missedMonth}",
                             icon = Icons.Rounded.Cancel,
                             color = errColor,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                         StatCard(
                             title = "Completion Rate",
                             value = "${state.monthCompletionRatePercent}%",
                             icon = Icons.AutoMirrored.Rounded.TrendingUp,
                             color = if (state.monthCompletionRatePercent >= 70) successColor else warnColor,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
                         StatCard(
                             title = "Current Streak",
                             value = "${state.taskSnapshot.streakStats.currentStreak} Days",
                             subtitle = "Best: ${state.taskSnapshot.streakStats.bestStreak} days",
                             icon = Icons.Rounded.LocalFireDepartment,
                             color = orangeColor,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                         StatCard(
                             title = "Study Hours",
                             value = "${String.format(Locale.US, "%.1f", state.taskSnapshot.streakStats.totalStudyHours)} hrs",
                             icon = Icons.Rounded.Timelapse,
                             color = infoColor,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
                 }
@@ -329,29 +331,29 @@ private fun MoneyReportTab(
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp),
                 ) {
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
                         StatCard(
                             title = "Monthly Total",
                             value = CurrencyHelper.formatCompact(exp.monthTotal, symbol),
                             icon = Icons.Rounded.AccountBalanceWallet,
                             color = errColor,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                         StatCard(
                             title = "Daily Average",
                             value = CurrencyHelper.format(state.dailyAverage, symbol),
                             icon = Icons.Rounded.ShowChart,
                             color = orangeColor,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
                         StatCard(
                             title = "Top Category",
                             value = exp.topCategory,
                             icon = Icons.Rounded.Category,
                             color = ax.accent,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                         if (state.hasBudget) {
                             StatCard(
@@ -363,8 +365,10 @@ private fun MoneyReportTab(
                                 subtitle = if (state.budgetRemaining < 0.0) "Over budget!" else null,
                                 icon = Icons.Rounded.Savings,
                                 color = if (state.budgetRemaining >= 0.0) successColor else errColor,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
                             )
+                        } else {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
                 }

@@ -28,9 +28,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -317,6 +319,7 @@ fun HomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .height(IntrinsicSize.Max)
                         .entrance(4)
                         .padding(horizontal = AstryxSpacing.base, vertical = AstryxSpacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(AstryxSpacing.sm),
@@ -326,21 +329,21 @@ fun HomeScreen(
                         label = "Add Task",
                         tone = AstryxTone.ACCENT,
                         onClick = onAddTask,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                     QuickActionTile(
                         icon = Icons.Rounded.Timer,
                         label = "Focus Timer",
                         tone = AstryxTone.BLUE,
                         onClick = onOpenFocus,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                     QuickActionTile(
                         icon = Icons.Rounded.Shield,
                         label = "Study Lock",
                         tone = AstryxTone.PURPLE,
                         onClick = onOpenStudyLock,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                     QuickActionTile(
                         icon = Icons.Rounded.AddCard,
@@ -348,7 +351,7 @@ fun HomeScreen(
                         tone = AstryxTone.RED,
                         customColor = ax.tone(AstryxTone.ERROR).solid,
                         onClick = onAddExpense,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
             }
@@ -363,6 +366,7 @@ fun HomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .height(IntrinsicSize.Max)
                         .entrance(5)
                         .padding(horizontal = AstryxSpacing.md),
                 ) {
@@ -374,7 +378,7 @@ fun HomeScreen(
                         subtitle = if (dash.todayTotal > 0) {
                             "${(dash.todayCompletionRate * 100).toInt()}% complete"
                         } else null,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         leading = {
                             FocusRing(
                                 progress = dash.todayCompletionRate.toFloat(),
@@ -396,7 +400,7 @@ fun HomeScreen(
                         icon = Icons.Rounded.Payments,
                         color = ax.tone(AstryxTone.ORANGE).solid,
                         subtitle = "Month: ${CurrencyHelper.formatCompact(expDash.monthTotal, symbol)}",
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
             }
@@ -612,7 +616,7 @@ private fun StudyLockDashboardCard(
                     text = if (isLockActive) {
                         "Blocking distractions for: ${lockState.taskTitle}"
                     } else {
-                        "Block social apps & stay focused during study sessions"
+                        "Block distracting apps during study sessions"
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -847,7 +851,7 @@ private fun QuickActionTile(
         onClick = onClick,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().fillMaxHeight(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {

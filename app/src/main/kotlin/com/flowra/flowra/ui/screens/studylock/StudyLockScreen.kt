@@ -495,7 +495,7 @@ private fun StudyLockStatusTab(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = if (state.masterEnabled) {
-                                "Active — Distraction blocker ready"
+                                "Active — Blocker ready"
                             } else {
                                 "Disabled — Tasks will not block apps"
                             },
@@ -788,38 +788,26 @@ private fun StudyLockBlockedAppsTab(
     val errColor = ax.tone(AstryxTone.ERROR).solid
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
+        OutlinedTextField(
+            value = state.searchQuery,
+            onValueChange = onSearchQueryChange,
+            singleLine = true,
+            placeholder = { Text("Search blocked apps...") },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            trailingIcon = if (state.searchQuery.isNotEmpty()) {
+                {
+                    IconButton(onClick = { onSearchQueryChange("") }) {
+                        Icon(Icons.Rounded.Clear, contentDescription = "Clear search")
+                    }
+                }
+            } else {
+                null
+            },
+            shape = RoundedCornerShape(AstryxRadius.element),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(AstryxSpacing.base),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(
-                value = state.searchQuery,
-                onValueChange = onSearchQueryChange,
-                singleLine = true,
-                placeholder = { Text("Search blocked apps...") },
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                trailingIcon = if (state.searchQuery.isNotEmpty()) {
-                    {
-                        IconButton(onClick = { onSearchQueryChange("") }) {
-                            Icon(Icons.Rounded.Clear, contentDescription = "Clear search")
-                        }
-                    }
-                } else {
-                    null
-                },
-                shape = RoundedCornerShape(AstryxRadius.element),
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(modifier = Modifier.width(AstryxSpacing.sm))
-            AstryxButton(
-                label = "Add App",
-                icon = Icons.Rounded.Add,
-                size = AstryxButtonSize.MD,
-                onClick = onOpenAddApp,
-            )
-        }
+                .padding(horizontal = AstryxSpacing.base, vertical = AstryxSpacing.md),
+        )
 
         Row(
             modifier = Modifier
@@ -834,14 +822,16 @@ private fun StudyLockBlockedAppsTab(
                 isCompact = true,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "Auto-blocking",
-                    fontSize = 11.5.sp,
-                    color = ax.textSecondary,
-                )
                 TextButton(onClick = onResetDefaults) {
                     Text("Reset Defaults", fontSize = 11.5.sp)
                 }
+                Spacer(modifier = Modifier.width(4.dp))
+                AstryxButton(
+                    label = "Add App",
+                    icon = Icons.Rounded.Add,
+                    size = AstryxButtonSize.SM,
+                    onClick = onOpenAddApp,
+                )
             }
         }
         Spacer(modifier = Modifier.height(AstryxSpacing.xs))
