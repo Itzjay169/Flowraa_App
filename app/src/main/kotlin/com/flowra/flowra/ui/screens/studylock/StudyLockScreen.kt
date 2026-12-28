@@ -647,22 +647,22 @@ private fun StudyLockStatusTab(
                     tone = AstryxTone.WARNING,
                     icon = Icons.Rounded.SecurityUpdateWarning,
                     title = "Seeing \"App was denied access\"?",
-                    description = "Android 13+ can lock Usage Access for apps installed from an APK. Tap below for safe setup steps, or keep using Self-Discipline Mode.",
+                    description = "Android 13–16 locks Usage Access & Display Over Other Apps for apps installed outside Google Play. Follow these one-time steps to unlock them, or use Self-Discipline Mode.",
                     isCollapsible = true,
                     initiallyExpanded = true,
                     body = {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "How to allow access on Android 13+:",
+                                text = "How to allow access on Android 13–16:",
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = ax.textPrimary,
                             )
                             Spacer(modifier = Modifier.height(AstryxSpacing.sm))
-                            StepGuideRow("1", "Tap the \"Open Flowraa App Info\" button below.")
-                            StepGuideRow("2", "In the top-right corner, tap the 3 dots (⋮) menu.")
-                            StepGuideRow("3", "Select \"Allow restricted settings\" and authenticate with your PIN/fingerprint.")
-                            StepGuideRow("4", "Return here and turn \"Usage Access\" on.")
+                            StepGuideRow("1", "Tap \"Usage Access\" or \"Display Over Other Apps\" below once so Android shows \"App was denied access\", then tap Close.")
+                            StepGuideRow("2", "Tap the \"Open Flowraa App Info\" button below.")
+                            StepGuideRow("3", "Tap the 3 dots (⋮) in the top-right corner (on Xiaomi/POCO, scroll to the bottom) and select \"Allow restricted settings\". Confirm with your PIN/fingerprint.")
+                            StepGuideRow("4", "Return here and turn on both \"Usage Access\" and \"Display Over Other Apps\".")
                             Spacer(modifier = Modifier.height(10.dp))
                             AstryxCard(
                                 variant = AstryxCardVariant.MUTED,
@@ -677,7 +677,7 @@ private fun StudyLockStatusTab(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "Manufacturer Note: Grant access only if you trust Flowraa. If your phone manufacturer hides the 3 dots, you can continue using Flowraa in Self-Discipline Mode without blocking.",
+                                        text = "Why this happens: Android enforces Restricted Settings on every APK installed from a browser or file manager — no app can skip it. If the 3-dot option is missing, Force Stop Flowraa, trigger \"App was denied access\" once more, or continue in Self-Discipline Mode.",
                                         fontSize = 11.5.sp,
                                         color = ax.textSecondary,
                                         lineHeight = 16.sp,
@@ -747,7 +747,7 @@ private fun StudyLockStatusTab(
                     AstryxDivider(modifier = Modifier.padding(start = 62.dp))
                     PermissionRow(
                         title = "Usage Access",
-                        subtitle = "Sees which app is on screen during a Study Lock",
+                        subtitle = "Sees which app is on screen during a Study Lock (Android 13–16: unlock restricted settings first)",
                         isGranted = perms.usageAccess,
                         onTap = onOpenUsageAccess,
                         icon = Icons.Rounded.DataUsage,
@@ -755,7 +755,7 @@ private fun StudyLockStatusTab(
                     AstryxDivider(modifier = Modifier.padding(start = 62.dp))
                     PermissionRow(
                         title = "Display Over Other Apps",
-                        subtitle = "Presents the full-screen focus shield over blocked apps",
+                        subtitle = "Shows the focus shield over blocked apps (Android 15–16: unlock restricted settings first)",
                         isGranted = perms.overlay,
                         onTap = onOpenOverlay,
                         icon = Icons.Rounded.Layers,
