@@ -23,10 +23,17 @@ val canUseReleaseSigning: Boolean = if (keystorePropertiesFile.exists()) {
         if (storeFileObj != null && storeFileObj.exists() && storePass != null && alias != null && keyPass != null) {
             val ks = KeyStore.getInstance(KeyStore.getDefaultType())
             storeFileObj.inputStream().use { ks.load(it, storePass.toCharArray()) }
-            ks.containsAlias(alias) && ks.getKey(alias, keyPass.toCharArray()) != null
+            val ok = ks.containsAlias(alias) && ks.getKey(alias, keyPass.toCharArray()) != null
+            if (!ok) {
+                logger.warn("Release signing disabled: alias not found or key unavailable in ${storeFileObj.name}.")
+            }
+            ok
         } else {
+            logger.warn("Release signing disabled: key.properties incomplete or keystore file missing.")
             false
         }
+    }.onFailure { err ->
+        logger.warn("Release signing disabled: ${err.javaClass.simpleName}: ${err.message}")
     }.getOrDefault(false)
 } else {
     false
