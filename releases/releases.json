@@ -1,35 +1,31 @@
 [
   {
     "line": "native",
-    "version": "1.0.2",
-    "buildNumber": 6,
-    "releaseDate": "2026-12-28",
-    "title": "Flowraa v1.0.2 — Usage Access-Only Study Lock, Motion Polish & Safety Allowlist",
-    "apkFileName": "Flowraa-v1.0.2.apk",
-    "fileSizeMb": 15.5,
-    "sha256": "22f6041eaf444e27612f04c947b85708d499959a6815a57e15dcd04c99517473",
-    "downloadUrl": "https://github.com/Itzjay169/Flowraa_App/releases/download/v1.0.2/Flowraa-v1.0.2.apk",
-    "githubReleaseUrl": "https://github.com/Itzjay169/Flowraa_App/releases/tag/v1.0.2",
+    "version": "1.0.3",
+    "buildNumber": 7,
+    "releaseDate": "2026-12-29",
+    "title": "Flowraa v1.0.3 — Complete React 19 + 3D Glass UI Redesign & Study Lock Reliability",
+    "apkFileName": "Flowraa-v1.0.3.apk",
+    "fileSizeMb": 16.1,
+    "sha256": "8c5f68d0becb81b86f9333f8c517b9d195ce6aef1ef27da2f7a1a24e22c92784",
+    "downloadUrl": "https://github.com/Itzjay169/Flowraa_App/releases/download/v1.0.3/Flowraa-v1.0.3.apk",
+    "githubReleaseUrl": "https://github.com/Itzjay169/Flowraa_App/releases/tag/v1.0.3",
     "changes": {
       "Added": [
-        "Motion system (ui/motion) with FocusRing, card entrance choreography, animated tab indicator, live border, and streak pulse.",
-        "Study Lock neverBlocked allowlist protecting Settings, System UI, installers, dialers, and UPI payment apps.",
-        "Settings Privacy Policy link and SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED alarm rescheduling.",
-        "Manual Android 14 emulator test workflow and script."
+        "Offline hybrid WebView UI (React 19, TypeScript, Vite, Astryx, GSAP, Three.js / React Three Fiber) bundled inside the APK via WebViewAssetLoader.",
+        "Origin-locked typed bridge (WebViewCompat.addWebMessageListener) with schema validation, native haptics, Compose WindowInsets forwarding, back handling, and state restoration.",
+        "3D logo intro (<1.5s, Skip), single WebGL canvas per screen (gyroscope-reactive on Home, pauses on hide, disposes on unmount), glass cards, tactile sweep/ripple buttons, 3D spring switches, shimmers, and reduced-motion fallbacks.",
+        "Real native launcher app icons inside Study Lock Blocked Apps and Add App picker, plus unlocked landscape support."
       ],
       "Changed": [
-        "Removed AccessibilityService; Study Lock uses Usage Access + Display Over Other Apps exclusively while retaining the in-app GitHub Release updater.",
-        "Removed unused USE_EXACT_ALARM, USE_FULL_SCREEN_INTENT, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, and legacy storage permissions.",
-        "Updated Study Lock Restricted Settings instructions for Android 13–16 (both Usage Access and Display Over Other Apps).",
-        "Bumped versionName to 1.0.2 (versionCode 6)."
+        "Redesigned Study Lock overlay with layered obsidian glass, custom vector shield emblem, progress bar, and inset-safe padding.",
+        "Changed first-time setup name placeholder from \"e.g. Alex\" to \"e.g. Jay\".",
+        "Added floating glass bottom nav, top/bottom scroll scrims, inline empty-state CTAs, and currency-neutral receipt icons.",
+        "Bumped versionName to 1.0.3 (versionCode 7)."
       ],
       "Fixed": [
-        "Fixed StudyLockRepository init NullPointerException crashing subsequent launches after onboarding.",
-        "Equalized Quick Actions and stat card heights, widened the Study Lock search bar, shortened truncated subtitles, and adjusted Expenses empty-state spacing.",
-        "Preserved intentionally empty blocked-app selections and capped expired session elapsed time at planned duration."
-      ],
-      "Removed": [
-        "StudyLockAccessibilityService, accessibility_service_config.xml, and older release entries from releases.json."
+        "Hardened Study Lock: synchronized neverBlocked allowlist, prevented duplicate session finalization, guarded boot/overlay launches, and restricted legacy MOVE_TO_FOREGROUND checks to pre-Q.",
+        "Removed conflicting WebView inset listener in favor of Compose WindowInsets, lazily serialized installed app icons, eliminated duplicate Allowed subtitles in Settings, and tightened Study Lock Shield card wrapping."
       ]
     }
   }
