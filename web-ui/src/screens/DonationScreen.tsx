@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle2, Code2, Copy, ExternalLink, Heart } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Copy, Heart } from 'lucide-react';
 import type { AppSnapshot } from '../bridge/types';
 import { sendToNative, triggerHaptic } from '../bridge/client';
 import { TouchTiltCard } from '../components/TouchTiltCard';
 import { TactileButton } from '../components/TactileButton';
+import { GitHubLogo, InstagramLogo, UpiLogo, VexoraLogo } from '../components/BrandLogos';
 
 const PRESET_AMOUNTS = [10, 20, 50, 100];
 
@@ -29,9 +30,7 @@ export const DonationScreen: React.FC<{
 
         <TouchTiltCard className="glass-card-hero" style={{ padding: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div className="icon-well" style={{ width: 52, height: 52, background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-              <Code2 size={24} />
-            </div>
+            <VexoraLogo size={54} radius={14} />
             <div>
               <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18 }}>
                 {snapshot.constants.developerName}
@@ -49,13 +48,13 @@ export const DonationScreen: React.FC<{
               variant="soft"
               onClick={() => sendToNative({ type: 'OPEN_URL', payload: { url: snapshot.constants.githubProfileUrl } })}
             >
-              <ExternalLink size={15} /> GitHub
+              <GitHubLogo size={17} /> GitHub
             </TactileButton>
             <TactileButton
               variant="soft"
               onClick={() => sendToNative({ type: 'OPEN_URL', payload: { url: snapshot.constants.instagramUrl } })}
             >
-              <ExternalLink size={15} /> Instagram
+              <InstagramLogo size={17} /> Instagram
             </TactileButton>
           </div>
         </TouchTiltCard>
@@ -115,7 +114,7 @@ export const DonationScreen: React.FC<{
               disabled={!snapshot.constants.donationEnabled || amount <= 0}
               onClick={() => sendToNative({ type: 'DONATE_UPI', payload: { amount } })}
             >
-              <Heart size={16} />
+              <UpiLogo size={18} />
               Donate ₹{amount > 0 ? amount : 0} via UPI
             </TactileButton>
 

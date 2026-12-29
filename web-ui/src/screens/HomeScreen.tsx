@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -30,7 +30,6 @@ import { sendToNative, triggerHaptic } from '../bridge/client';
 import { TouchTiltCard } from '../components/TouchTiltCard';
 import { TactileButton } from '../components/TactileButton';
 import { FocusRing3D } from '../components/FocusRing3D';
-import { Scene3DStage } from '../components/Scene3DStage';
 import { SplitRevealText } from '../components/SplitRevealText';
 import { HomeShimmer } from '../components/Shimmer';
 
@@ -44,10 +43,6 @@ interface HomeScreenProps {
   onAddExpense: () => void;
   onOpenFocus: (taskId: number | null) => void;
   onOpenStudyLock: () => void;
-}
-
-function readToken(name: string, fallback: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
 function formatMMSS(totalSec: number): string {
@@ -83,7 +78,7 @@ function useAnimatedNumber(target: number, disabled: boolean): number {
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   snapshot,
-  isPaused,
+  isPaused: _isPaused,
   onAddTask,
   onEditTask,
   onAddExpense,
@@ -91,7 +86,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenStudyLock,
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
-  const orbRef = useRef<HTMLDivElement>(null);
   const [pullDist, setPullDist] = useState(0);
   const pullStartY = useRef<number | null>(null);
 
@@ -99,25 +93,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     snapshot.device.reduceMotion ||
     snapshot.device.batterySaver ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const lowEndTier = snapshot.device.lowEndTier || snapshot.device.batterySaver;
-
-  const orbColors = useMemo(
-    () => ({
-      primary: readToken('--accent', 'rebeccapurple'),
-      secondary: readToken('--orb-secondary', 'white'),
-    }),
-    [snapshot.preset, snapshot.isDark],
-  );
-
-  useEffect(() => {
-    const onScroll = () => {
-      if (orbRef.current && !reduceMotion) {
-        orbRef.current.style.transform = `translate3d(0, ${Math.min(22, window.scrollY * 0.14)}px, 0)`;
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [reduceMotion]);
 
   useGSAP(
     () => {
@@ -206,65 +181,48 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <header
           style={{
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 8,
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: 2,
           }}
         >
-          <div style={{ flex: '1 1 auto', minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
-                {snapshot.dateLabel}
-              </span>
-              <span
-                className="status-pill"
-                style={{
-                  background: 'var(--tone-success-soft)',
-                  color: 'var(--tone-success)',
-                  borderColor: 'color-mix(in srgb, var(--tone-success) 28%, transparent)',
-                }}
-              >
-                Offline
-              </span>
-            </div>
-
-            <SplitRevealText
-              text={snapshot.greeting}
-              as="h1"
-              reduceMotion={reduceMotion}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
+              {snapshot.dateLabel}
+            </span>
+            <span
+              className="status-pill"
               style={{
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 800,
-                fontSize: 'clamp(1.42rem, 5.5vw, 2.05rem)',
-                lineHeight: 1.12,
-                letterSpacing: '-0.03em',
-                color: 'var(--text-primary)',
-                overflowWrap: 'break-word',
-                minWidth: 0,
+                background: 'var(--tone-success-soft)',
+                color: 'var(--tone-success)',
+                borderColor: 'color-mix(in srgb, var(--tone-success) 28%, transparent)',
               }}
-            />
-
-            <p style={{ margin: '5px 0 0', fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>
-              {streak.currentStreak > 0
-                ? `${streak.currentStreak} day streak, ${streak.totalStudyHours.toFixed(1)}h focused`
-                : 'Focus-ready today'}
-            </p>
+            >
+              Offline
+            </span>
           </div>
 
-          <div ref={orbRef} style={{ willChange: 'transform', flexShrink: 0 }}>
-            <Scene3DStage
-              kind="home"
-              size={112}
-              accentHex={orbColors.primary}
-              secondaryHex={orbColors.secondary}
-              progress={todayStats.completionRate}
-              active={studyLock.isActive}
-              paused={isPaused}
-              isDark={snapshot.isDark}
-              reduceMotion={reduceMotion}
-              lowEndTier={lowEndTier}
-            />
-          </div>
+          <SplitRevealText
+            text={snapshot.greeting}
+            as="h1"
+            reduceMotion={reduceMotion}
+            style={{
+              fontFamily: 'var(--font-heading)',
+              fontWeight: 800,
+              fontSize: 'clamp(1.6rem, 6.2vw, 2.2rem)',
+              lineHeight: 1.12,
+              letterSpacing: '-0.03em',
+              color: 'var(--text-primary)',
+              overflowWrap: 'break-word',
+              minWidth: 0,
+            }}
+          />
+
+          <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--text-secondary)', fontWeight: 500 }}>
+            {streak.currentStreak > 0
+              ? `${streak.currentStreak} day streak, ${streak.totalStudyHours.toFixed(1)}h focused`
+              : 'Focus-ready today'}
+          </p>
         </header>
 
         {availableUpdate && (

@@ -572,6 +572,7 @@ class FlowraaShellViewModel @Inject constructor(
                 emitToast("Turn on Study Lock Shield first")
                 return@launch
             }
+            val perms = studyLockRepository.checkPermissions()
             studyLockRepository.startStudyLock(
                 taskId = null,
                 taskTitle = cleanTitle,
@@ -579,7 +580,11 @@ class FlowraaShellViewModel @Inject constructor(
             )
             liveRemainingOverride.value = durationMinutes * 60L
             startLockTickerIfNeeded()
-            emitToast("Study Lock active for ${durationMinutes}m")
+            if (perms.usageAccess && perms.overlay) {
+                emitToast("Study Lock blocking active for ${durationMinutes}m")
+            } else {
+                emitToast("Timer started — enable permissions to block apps")
+            }
         }
     }
 
@@ -839,7 +844,8 @@ class FlowraaShellViewModel @Inject constructor(
                         .put("id", a.id ?: -1)
                         .put("packageName", a.packageName)
                         .put("appName", a.appName ?: a.packageName)
-                        .put("timestamp", DateTimeHelper.formatSessionTimestamp(a.timestamp)),
+                        .put("timestamp", DateTimeHelper.formatSessionTimestamp(a.timestamp))
+                        .put("icon", studyLockRepository.getAppIconDataUri(a.packageName) ?: JSONObject.NULL),
                 )
             }
             historyArr.put(

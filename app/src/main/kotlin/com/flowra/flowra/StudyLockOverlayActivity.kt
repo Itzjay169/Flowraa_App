@@ -5,10 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
-import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -20,6 +18,7 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -193,15 +192,15 @@ class StudyLockOverlayActivity : ComponentActivity() {
         }
         root.addView(statusBadge)
 
-        // Sculpted vector shield emblem (no emoji)
-        val shieldView = View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(96), dp(96)).apply {
+        // Real Flowraa app logo emblem (consistent with WindowManager shield)
+        val logoView = ImageView(this).apply {
+            setImageResource(R.mipmap.ic_launcher)
+            layoutParams = LinearLayout.LayoutParams(dp(84), dp(84)).apply {
                 topMargin = dp(24)
                 bottomMargin = dp(18)
             }
-            background = ShieldEmblemDrawable(resources.displayMetrics.density)
         }
-        root.addView(shieldView)
+        root.addView(logoView)
 
         val headerTitle = TextView(this).apply {
             text = "Stay focused"
@@ -368,78 +367,5 @@ class StudyLockOverlayActivity : ComponentActivity() {
         } else {
             String.format(Locale.US, "%02d:%02d", minutes, seconds)
         }
-    }
-
-    private class ShieldEmblemDrawable(private val density: Float) : Drawable() {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-
-        override fun draw(canvas: Canvas) {
-            val w = bounds.width().toFloat()
-            val h = bounds.height().toFloat()
-            val cx = w / 2f
-            val cy = h / 2f
-
-            // Glowing circular well
-            paint.shader = RadialGradient(
-                w * 0.35f,
-                h * 0.25f,
-                w * 0.65f,
-                intArrayOf(Color.parseColor("#3B3F7D"), Color.parseColor("#181B30")),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            val rect = RectF(2f * density, 2f * density, w - 2f * density, h - 2f * density)
-            canvas.drawRoundRect(rect, 28f * density, 28f * density, paint)
-            paint.shader = null
-
-            stroke.strokeWidth = 1.4f * density
-            stroke.color = Color.parseColor("#7B82FF")
-            canvas.drawRoundRect(rect, 28f * density, 28f * density, stroke)
-
-            // Crisp vector shield path
-            val path = Path().apply {
-                moveTo(cx, cy - 22f * density)
-                lineTo(cx + 18f * density, cy - 14f * density)
-                lineTo(cx + 18f * density, cy + 2f * density)
-                cubicTo(
-                    cx + 18f * density,
-                    cy + 14f * density,
-                    cx + 9f * density,
-                    cy + 20f * density,
-                    cx,
-                    cy + 24f * density,
-                )
-                cubicTo(
-                    cx - 9f * density,
-                    cy + 20f * density,
-                    cx - 18f * density,
-                    cy + 14f * density,
-                    cx - 18f * density,
-                    cy + 2f * density,
-                )
-                lineTo(cx - 18f * density, cy - 14f * density)
-                close()
-            }
-            paint.color = Color.parseColor("#7B82FF")
-            paint.alpha = 65
-            canvas.drawPath(path, paint)
-            paint.alpha = 255
-
-            stroke.strokeWidth = 2.6f * density
-            stroke.color = Color.parseColor("#C7CCFF")
-            canvas.drawPath(path, stroke)
-
-            // Lock keyhole
-            paint.color = Color.WHITE
-            canvas.drawCircle(cx, cy - 1f * density, 3.6f * density, paint)
-            paint.strokeWidth = 2.6f * density
-            canvas.drawLine(cx, cy + 1f * density, cx, cy + 8f * density, paint)
-        }
-
-        override fun setAlpha(alpha: Int) {}
-        override fun setColorFilter(colorFilter: ColorFilter?) {}
-        @Deprecated("Deprecated in Java")
-        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 }

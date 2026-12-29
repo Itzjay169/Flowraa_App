@@ -19,7 +19,6 @@ import {
   Shield,
   ShieldAlert,
   ShieldCheck,
-  Smartphone,
   Trash2,
   X,
 } from 'lucide-react';
@@ -30,6 +29,7 @@ import { TactileButton } from '../components/TactileButton';
 import { Switch3D } from '../components/Switch3D';
 import { Scene3DStage } from '../components/Scene3DStage';
 import { DialogModal, Sheet } from '../components/Overlays';
+import { AppBrandIcon } from '../components/BrandLogos';
 
 const DURATION_PRESETS = [15, 25, 45, 60, 90, 120];
 
@@ -59,6 +59,7 @@ export const StudyLockScreen: React.FC<{
   const [useCustom, setUseCustom] = useState(false);
   const [showEndConfirm, setShowEndConfirm] = useState(false);
   const [showUsageDisclosure, setShowUsageDisclosure] = useState(false);
+  const [showPermsRequired, setShowPermsRequired] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const lock = snapshot.studyLock;
@@ -229,7 +230,11 @@ export const StudyLockScreen: React.FC<{
                     Study Lock Shield
                   </div>
                   <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                    {lock.masterEnabled ? 'Blocker ready' : 'Paused'}
+                    {!lock.masterEnabled
+                      ? 'Paused'
+                      : isFullBlocker
+                        ? 'Blocking ready'
+                        : 'Setup needed'}
                   </div>
                 </div>
                 <Switch3D
@@ -282,10 +287,16 @@ export const StudyLockScreen: React.FC<{
                     fullWidth
                     haptic="confirm"
                     disabled={!lock.masterEnabled}
-                    onClick={() => setShowStartSheet(true)}
+                    onClick={() => {
+                      if (!isFullBlocker) {
+                        setShowPermsRequired(true);
+                      } else {
+                        setShowStartSheet(true);
+                      }
+                    }}
                   >
                     <Play size={16} />
-                    Start Study Lock
+                    {isFullBlocker ? 'Start Study Lock' : 'Enable Blocking & Start'}
                   </TactileButton>
                 </div>
               )}
@@ -450,13 +461,12 @@ export const StudyLockScreen: React.FC<{
               {filteredBlocked.map((app) => (
                 <TouchTiltCard key={app.id} style={{ padding: 12 }} disabled>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    {app.icon ? (
-                      <img src={app.icon} alt="" className="app-icon-img" />
-                    ) : (
-                      <div className="icon-well" style={{ width: 40, height: 40, background: 'var(--bg-muted)', color: 'var(--accent)' }}>
-                        <Smartphone size={18} />
-                      </div>
-                    )}
+                    <AppBrandIcon
+                      packageName={app.packageName}
+                      appName={app.appName}
+                      icon={app.icon}
+                      size={40}
+                    />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 700, fontSize: 14.5 }}>{app.appName}</div>
                       <div style={{ fontSize: 11.5, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -540,9 +550,15 @@ export const StudyLockScreen: React.FC<{
                         ) : (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                             {s.attempts.map((a) => (
-                              <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                                <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{a.appName}</span>
-                                <span>{a.timestamp}</span>
+                              <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <AppBrandIcon
+                                  packageName={a.packageName}
+                                  appName={a.appName}
+                                  icon={a.icon}
+                                  size={26}
+                                />
+                                <span style={{ flex: 1, minWidth: 0, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.appName}</span>
+                                <span style={{ flexShrink: 0 }}>{a.timestamp}</span>
                               </div>
                             ))}
                           </div>
@@ -654,13 +670,12 @@ export const StudyLockScreen: React.FC<{
                       background: 'var(--bg-muted)',
                     }}
                   >
-                    {app.icon ? (
-                      <img src={app.icon} alt="" className="app-icon-img" />
-                    ) : (
-                      <div className="icon-well" style={{ width: 40, height: 40, background: 'var(--bg-surface)', color: 'var(--accent)' }}>
-                        <Smartphone size={18} />
-                      </div>
-                    )}
+                    <AppBrandIcon
+                      packageName={app.packageName}
+                      appName={app.appName}
+                      icon={app.icon}
+                      size={40}
+                    />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 700, fontSize: 14 }}>{app.appName}</div>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -685,6 +700,71 @@ export const StudyLockScreen: React.FC<{
             )}
           </div>
         </Sheet>
+      )}
+
+      {showPermsRequired && (
+        <DialogModal title="Turn On App Blocking First" onClose={() => setShowPermsRequired(false)}>
+          <p style={{ margin: '0 0 14px', fontSize: 13.5, color: 'var(--text-secondary)' }}>
+            Android needs these permissions so Study Lock can actually block distracting apps when you open them:
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
+            {!perms.usageAccess && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 10, borderRadius: 12, background: 'var(--bg-muted)' }}>
+                <span style={{ fontWeight: 700, fontSize: 13.5 }}>Usage Access</span>
+                <TactileButton
+                  variant="primary"
+                  style={{ minHeight: 38, padding: '0 12px', fontSize: 12.5 }}
+                  onClick={() => {
+                    setShowPermsRequired(false);
+                    setShowUsageDisclosure(true);
+                  }}
+                >
+                  Enable
+                </TactileButton>
+              </div>
+            )}
+            {!perms.overlay && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 10, borderRadius: 12, background: 'var(--bg-muted)' }}>
+                <span style={{ fontWeight: 700, fontSize: 13.5 }}>Display Over Other Apps</span>
+                <TactileButton
+                  variant="primary"
+                  style={{ minHeight: 38, padding: '0 12px', fontSize: 12.5 }}
+                  onClick={() => {
+                    setShowPermsRequired(false);
+                    sendToNative({ type: 'OPEN_SYSTEM_SETTINGS', payload: { target: 'overlay' } });
+                  }}
+                >
+                  Enable
+                </TactileButton>
+              </div>
+            )}
+            {perms.restrictedLikely && (
+              <TactileButton
+                variant="soft"
+                fullWidth
+                onClick={() => {
+                  setShowPermsRequired(false);
+                  sendToNative({ type: 'OPEN_SYSTEM_SETTINGS', payload: { target: 'appInfo' } });
+                }}
+              >
+                <Settings2 size={15} />
+                Allow Restricted Settings (App Info)
+              </TactileButton>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+            <TactileButton variant="soft" onClick={() => setShowPermsRequired(false)}>Cancel</TactileButton>
+            <TactileButton
+              variant="ghost"
+              onClick={() => {
+                setShowPermsRequired(false);
+                setShowStartSheet(true);
+              }}
+            >
+              Timer Only
+            </TactileButton>
+          </div>
+        </DialogModal>
       )}
 
       {showUsageDisclosure && (

@@ -87,6 +87,7 @@ export interface LockAttemptItem {
   packageName: string;
   appName: string;
   timestamp: string;
+  icon: string | null;
 }
 
 export interface LockSessionItem {

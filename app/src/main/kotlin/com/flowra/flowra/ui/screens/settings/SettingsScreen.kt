@@ -614,7 +614,7 @@ fun SettingsScreen(
                     value = nameInput,
                     onValueChange = { nameInput = it },
                     singleLine = true,
-                    placeholder = { Text("Enter your name") },
+                    placeholder = { Text("e.g. Jay") },
                     leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth(),

@@ -190,12 +190,13 @@ export const ExpensesScreen: React.FC<{
         {groups.length === 0 ? (
           <TouchTiltCard
             style={{
-              padding: '24px 20px',
+              padding: '22px 20px',
               textAlign: 'center',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               gap: 10,
+              marginBottom: 12,
             }}
           >
             <div className="icon-well" style={{ width: 54, height: 54, borderRadius: 18, background: 'var(--tone-orange-soft)', color: 'var(--tone-orange)' }}>

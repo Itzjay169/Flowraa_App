@@ -13,6 +13,7 @@ import { sendToNative, triggerHaptic } from '../bridge/client';
 import { TactileButton } from '../components/TactileButton';
 import { Sheet } from '../components/Overlays';
 import { TouchTiltCard } from '../components/TouchTiltCard';
+import { FlowraaLogo } from '../components/BrandLogos';
 
 const PAGES = [
   {
@@ -85,17 +86,20 @@ export const OnboardingScreen: React.FC<{ snapshot: AppSnapshot; onDone: () => v
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span
-            className="status-pill"
-            style={{
-              background: 'var(--tone-success-soft)',
-              color: 'var(--tone-success)',
-              borderColor: 'color-mix(in srgb, var(--tone-success) 28%, transparent)',
-            }}
-          >
-            <ShieldCheck size={13} />
-            100% Offline
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <FlowraaLogo size={34} radius={10} />
+            <span
+              className="status-pill"
+              style={{
+                background: 'var(--tone-success-soft)',
+                color: 'var(--tone-success)',
+                borderColor: 'color-mix(in srgb, var(--tone-success) 28%, transparent)',
+              }}
+            >
+              <ShieldCheck size={13} />
+              100% Offline
+            </span>
+          </div>
           <TactileButton variant="ghost" onClick={() => setShowSetup(true)}>
             Skip
           </TactileButton>

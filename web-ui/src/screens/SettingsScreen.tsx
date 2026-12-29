@@ -6,8 +6,6 @@ import {
   Coins,
   Download,
   FileSpreadsheet,
-  Heart,
-  Info,
   Palette,
   RefreshCw,
   Shield,
@@ -22,6 +20,7 @@ import { TouchTiltCard } from '../components/TouchTiltCard';
 import { TactileButton } from '../components/TactileButton';
 import { Switch3D } from '../components/Switch3D';
 import { DialogModal } from '../components/Overlays';
+import { FlowraaLogo, GitHubLogo, VexoraLogo } from '../components/BrandLogos';
 
 const PRESETS: Array<{ key: ThemePresetKey; name: string; colorVar: string }> = [
   { key: 'indigo', name: 'Indigo', colorVar: 'var(--swatch-indigo)' },
@@ -230,11 +229,10 @@ export const SettingsScreen: React.FC<{
             onClick={() => sendToNative({ type: 'UPDATE_CHECK', payload: {} })}
           />
           <SettingRow
-            icon={<Heart size={18} />}
+            icon={<VexoraLogo size={40} radius={12} />}
+            rawIcon
             title="About the Developer"
-            subtitle="Connect & support"
-            tint="var(--tone-orange)"
-            soft="var(--tone-orange-soft)"
+            subtitle="Vexora Technology • Connect & support"
             onClick={onOpenDonation}
           />
           <SettingRow
@@ -246,7 +244,8 @@ export const SettingsScreen: React.FC<{
             }
           />
           <SettingRow
-            icon={<Info size={18} />}
+            icon={<FlowraaLogo size={40} radius={12} />}
+            rawIcon
             title="About Flowraa"
             subtitle={`Version ${snapshot.device.versionName}`}
             onClick={() => setDialog('about')}
@@ -398,9 +397,15 @@ export const SettingsScreen: React.FC<{
 
       {dialog === 'about' && (
         <DialogModal title="About Flowraa" onClose={() => setDialog(null)}>
-          <p style={{ margin: '0 0 8px', fontWeight: 700 }}>
-            Version {snapshot.device.versionName} (build {snapshot.device.versionCode})
-          </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+            <FlowraaLogo size={48} radius={14} />
+            <div>
+              <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17 }}>Flowraa</div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontWeight: 600 }}>
+                Version {snapshot.device.versionName} (build {snapshot.device.versionCode})
+              </div>
+            </div>
+          </div>
           <p style={{ margin: '0 0 12px', fontSize: 13.5, color: 'var(--text-secondary)' }}>
             {snapshot.constants.aboutFlowraa}
           </p>
@@ -414,7 +419,7 @@ export const SettingsScreen: React.FC<{
                 sendToNative({ type: 'OPEN_URL', payload: { url: snapshot.constants.githubProfileUrl } })
               }
             >
-              GitHub
+              <GitHubLogo size={16} /> GitHub
             </TactileButton>
             <TactileButton variant="primary" onClick={() => setDialog(null)}>Close</TactileButton>
           </div>
@@ -435,13 +440,14 @@ const SectionGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ 
 
 const SettingRow: React.FC<{
   icon: React.ReactNode;
+  rawIcon?: boolean;
   title: string;
   subtitle: string;
   status?: string;
   tint?: string;
   soft?: string;
   onClick: () => void;
-}> = ({ icon, title, subtitle, status, tint = 'var(--accent)', soft = 'var(--accent-soft)', onClick }) => (
+}> = ({ icon, rawIcon = false, title, subtitle, status, tint = 'var(--accent)', soft = 'var(--accent-soft)', onClick }) => (
   <button
     type="button"
     onClick={onClick}
@@ -460,9 +466,13 @@ const SettingRow: React.FC<{
       cursor: 'pointer',
     }}
   >
-    <div className="icon-well" style={{ width: 40, height: 40, background: soft, color: tint }}>
-      {icon}
-    </div>
+    {rawIcon ? (
+      icon
+    ) : (
+      <div className="icon-well" style={{ width: 40, height: 40, background: soft, color: tint }}>
+        {icon}
+      </div>
+    )}
     <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ fontWeight: 700, fontSize: 14.5 }}>{title}</div>
       <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{subtitle}</div>

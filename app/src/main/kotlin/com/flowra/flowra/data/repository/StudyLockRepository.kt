@@ -350,11 +350,15 @@ class StudyLockRepository @Inject constructor(
 
     private val iconCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    fun clearIconCache() {
+        iconCache.clear()
+    }
+
     fun getAppIconDataUri(packageName: String): String? {
-        iconCache[packageName]?.let { return it.ifEmpty { null } }
+        iconCache[packageName]?.let { return it }
         val encoded = runCatching {
             val drawable = context.packageManager.getApplicationIcon(packageName)
-            val sizePx = 72
+            val sizePx = 96
             val bmp = android.graphics.Bitmap.createBitmap(
                 sizePx,
                 sizePx,
@@ -364,15 +368,17 @@ class StudyLockRepository @Inject constructor(
             drawable.setBounds(0, 0, sizePx, sizePx)
             drawable.draw(canvas)
             val stream = java.io.ByteArrayOutputStream()
-            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 85, stream)
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, stream)
             bmp.recycle()
             "data:image/png;base64," + android.util.Base64.encodeToString(
                 stream.toByteArray(),
                 android.util.Base64.NO_WRAP,
             )
-        }.getOrDefault("")
-        iconCache[packageName] = encoded
-        return encoded.ifEmpty { null }
+        }.getOrNull()
+        if (!encoded.isNullOrEmpty()) {
+            iconCache[packageName] = encoded
+        }
+        return encoded
     }
 
     suspend fun getInstalledLaunchableApps(): List<InstalledAppInfo> = withContext(Dispatchers.IO) {
@@ -411,7 +417,10 @@ class StudyLockRepository @Inject constructor(
                 context.packageName,
             )
         }
-        return mode == AppOpsManager.MODE_ALLOWED
+        if (mode == AppOpsManager.MODE_ALLOWED) return true
+        return mode == AppOpsManager.MODE_DEFAULT &&
+            context.checkCallingOrSelfPermission(android.Manifest.permission.PACKAGE_USAGE_STATS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
     }
 
     private fun isIgnoringBatteryOptimizations(): Boolean {

@@ -61,8 +61,11 @@ object StudyLockManager {
 
     var isPausedDueToPermission: Boolean = false
 
-    private val blockedPackages = mutableSetOf<String>()
+    private val blockedPackages: MutableSet<String> =
+        java.util.Collections.synchronizedSet(mutableSetOf())
+    @Volatile
     private var lastAttemptPackage: String? = null
+    @Volatile
     private var lastAttemptTimestamp: Long = 0L
 
     private val _liveState = MutableStateFlow(StudyLockLiveState())
@@ -244,14 +247,17 @@ object StudyLockManager {
     }
 
     fun updateBlockedPackages(context: Context, packages: List<String>) {
-        blockedPackages.clear()
-        blockedPackages.addAll(packages)
+        val snapshot = packages.toSet()
+        synchronized(blockedPackages) {
+            blockedPackages.clear()
+            blockedPackages.addAll(snapshot)
+        }
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putStringSet(KEY_BLOCKED_PACKAGES, blockedPackages.toSet()).apply()
+        prefs.edit().putStringSet(KEY_BLOCKED_PACKAGES, snapshot).apply()
         emitStateChanged()
     }
 
-    fun getBlockedPackages(): List<String> = blockedPackages.toList()
+    fun getBlockedPackages(): List<String> = synchronized(blockedPackages) { blockedPackages.toList() }
 
     fun getRemainingSeconds(): Long {
         if (!isLockActive) return 0L
@@ -277,11 +283,12 @@ object StudyLockManager {
         remainingSeconds = getRemainingSeconds(),
         elapsedSeconds = getElapsedTimeSeconds(),
         blockedAttempts = blockedAttemptsCount,
-        blockedPackages = blockedPackages.toList(),
+        blockedPackages = getBlockedPackages(),
     )
 
     private fun saveState(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val pkgSnapshot = synchronized(blockedPackages) { blockedPackages.toSet() }
         prefs.edit()
             .putBoolean(KEY_IS_ACTIVE, isLockActive)
             .putInt(KEY_TASK_ID, currentTaskId ?: -1)
@@ -290,7 +297,7 @@ object StudyLockManager {
             .putLong(KEY_START_TIME, startTimeMillis)
             .putLong(KEY_END_TIME, endTimeMillis)
             .putInt(KEY_BLOCKED_ATTEMPTS, blockedAttemptsCount)
-            .putStringSet(KEY_BLOCKED_PACKAGES, blockedPackages.toSet())
+            .putStringSet(KEY_BLOCKED_PACKAGES, pkgSnapshot)
             .apply()
     }
 

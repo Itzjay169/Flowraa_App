@@ -11,7 +11,7 @@ import type {
   TaskItem,
 } from './bridge/types';
 import { BottomNav, type MainTab } from './components/BottomNav';
-import { Scene3DStage } from './components/Scene3DStage';
+import { FlowraaLogo } from './components/BrandLogos';
 import { TactileButton } from './components/TactileButton';
 import { UpdateModal } from './components/UpdateModal';
 import { CelebrationModal } from './components/CelebrationModal';
@@ -197,15 +197,13 @@ export const App: React.FC = () => {
   }
 
   const reduceMotion = snapshot.device.reduceMotion || snapshot.device.batterySaver;
-  const lowEndTier = snapshot.device.lowEndTier || snapshot.device.batterySaver;
-  const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || 'rebeccapurple';
-  const secondaryHex = getComputedStyle(document.documentElement).getPropertyValue('--orb-secondary').trim() || 'white';
   const showBottomNav = !introOpen && snapshot.isOnboardingComplete && MAIN_TABS.includes(screen as MainTab);
 
   return (
     <Theme theme={neutralTheme} mode={snapshot.isDark ? 'dark' : 'light'}>
       <div className="surface-grain" aria-hidden="true" />
       <div className="top-inset-scrim" aria-hidden="true" />
+      <div className="bottom-inset-scrim" aria-hidden="true" />
 
       {introOpen ? (
         <div
@@ -222,18 +220,10 @@ export const App: React.FC = () => {
             background: 'radial-gradient(circle at 30% 20%, var(--intro-bg-1) 0%, var(--intro-bg-2) 68%)',
           }}
         >
-          <Scene3DStage
-            kind="intro"
-            size={210}
-            accentHex={accentHex}
-            secondaryHex={secondaryHex}
-            paused={isPaused}
-            isDark={snapshot.isDark}
-            reduceMotion={reduceMotion}
-            lowEndTier={lowEndTier}
-            onIntroComplete={finishIntro}
-          />
-          <div style={{ marginTop: 8, fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, letterSpacing: '-0.03em' }}>
+          <div style={{ animation: reduceMotion ? undefined : 'pop-in 0.65s var(--ease-spring) both', marginBottom: 18 }}>
+            <FlowraaLogo size={108} radius={28} />
+          </div>
+          <div style={{ marginTop: 4, fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, letterSpacing: '-0.03em' }}>
             Flowraa
           </div>
           <div style={{ marginTop: 4, fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
