@@ -92,7 +92,7 @@ class OnboardingScreenTest {
         composeRule.onNodeWithText("Get Started").performScrollTo().assertIsDisplayed()
 
         // Enter name, select role, budget, complete
-        composeRule.onNodeWithText("e.g. Alex").performScrollTo().performTextInput("Jay")
+        composeRule.onNodeWithText("e.g. Jay").performScrollTo().performTextInput("Jay")
         composeRule.onNodeWithText("Working Professional").performScrollTo().performClick()
         composeRule.onNodeWithText("e.g. 5000").performScrollTo().performTextInput("7500")
         composeRule.onNodeWithText("Get Started").performScrollTo().performClick()

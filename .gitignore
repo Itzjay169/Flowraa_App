@@ -48,3 +48,8 @@ Thumbs.db
 .agents/skills/personal-*
 /.agent-shell/
 .playwright-mcp/
+
+# Bundled Web UI build artifacts & node_modules
+web-ui/node_modules/
+web-ui/dist/
+app/src/main/assets/web/

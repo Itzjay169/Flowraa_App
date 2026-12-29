@@ -4,6 +4,7 @@ kotlin = "2.3.21"
 ksp = "2.3.16"
 composeBom = "2026.06.01"
 coreKtx = "1.18.0"
+webkit = "1.18.0"
 activityCompose = "1.12.4"
 lifecycle = "2.10.0"
 navigationCompose = "2.9.8"
@@ -23,6 +24,7 @@ truth = "1.4.5"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }

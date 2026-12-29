@@ -37,7 +37,6 @@
             android:exported="true"
             android:hardwareAccelerated="true"
             android:launchMode="singleTop"
-            android:screenOrientation="portrait"
             android:theme="@style/Theme.Flowraa"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

@@ -30,10 +30,14 @@ class StudyLockBootReceiver : BroadcastReceiver() {
                     val serviceIntent = Intent(context, StudyLockService::class.java).apply {
                         this.action = StudyLockService.ACTION_START_LOCK
                     }
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                        context.startForegroundService(serviceIntent)
-                    } else {
-                        context.startService(serviceIntent)
+                    runCatching {
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                            context.startForegroundService(serviceIntent)
+                        } else {
+                            context.startService(serviceIntent)
+                        }
+                    }.onFailure { err ->
+                        Log.e(TAG, "Unable to restart StudyLockService on $action: ${err.message}")
                     }
                 } else {
                     StudyLockManager.stopLock(context, completed = true)

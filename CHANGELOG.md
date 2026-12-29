@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.3] - 2026-12-28 — Complete React 19 + 3D Glass UI Redesign & Study Lock Reliability
+
+### Added
+- **Offline Hybrid WebView UI (`web-ui/` + `ui/webview/`)**: Redesigned every screen, sheet, and dialog with React 19, TypeScript, Vite, Astryx (`@astryxdesign/core@0.7.36`), GSAP (`useGSAP`), and Three.js / React Three Fiber, bundled offline inside `app/src/main/assets/web/` and served via `WebViewAssetLoader`.
+- **Origin-Locked Typed Bridge (`FlowraaWebBridge`)**: Uses `WebViewCompat.addWebMessageListener` locked strictly to `https://appassets.androidplatform.net` with schema validation, native haptics, Compose `WindowInsets` forwarding (status bar, 3-button/gesture navigation bar, cutouts, IME), back-button handling (modals first), and full state restoration.
+- **3D & Motion System**: First-launch 3D logo intro (<1.5s, Skip), single WebGL sculpture per screen (paused on hide, disposed on unmount, gyroscope-reactive on Home), layered glass cards with unified top-left studio lighting, tactile press + light sweep + ripple buttons, 3D spring switches, shimmer loading, and low-end / battery-saver / reduced-motion fallbacks.
+- **Real App Icons in Study Lock**: Displays native launcher app icons (cached PNG data URIs) in Blocked Apps and the Add App picker.
+- **Landscape Support**: Unlocked orientation in `MainActivity` and added responsive multi-column grids.
+
+### Changed
+- **Study Lock Overlay (`StudyLockOverlayActivity`)**: Replaced the legacy emoji/solid-color layout with a layered obsidian-glass surface, custom vector shield emblem, progress ring bar, and inset-safe padding.
+- **First-Time Setup Placeholder**: Changed the onboarding name input placeholder from `"e.g. Alex"` to `"e.g. Jay"` (in both the new Web UI and fallback Compose screen/test).
+- **Empty States & Bottom Navigation**: Added floating glass bottom nav with sliding pill indicator, top/bottom scroll scrims, inline empty-state CTAs (removing FAB overlap on empty lists), and currency-neutral receipt icons.
+- **Version Bump**: Updated `versionName = "1.0.3"` (`versionCode = 7`).
+
+### Fixed
+- **Study Lock Reliability**: Synchronized `neverBlocked` allowlist for thread safety, avoided duplicate session finalization between `StudyLockManager` and `StudyLockRepository`, guarded `StudyLockBootReceiver.startForegroundService` and `StudyLockService.launchOverlayActivity` with `runCatching`, and restricted legacy `MOVE_TO_FOREGROUND` checks to pre-Q devices.
+- **WebView Insets & Performance**: Removed conflicting `WebView` `OnApplyWindowInsetsListener` in favor of Compose `WindowInsets`, lazily serialized installed app icons, eliminated duplicate `"Allowed"` subtitles in Settings, and tightened wrapping on the Study Lock Shield card.
+
+---
+
 ## [1.0.2] - 2026-12-28 — Usage Access-Only Study Lock, Motion Polish & Safety Allowlist
 
 ### Added

@@ -20,7 +20,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +45,7 @@ import com.flowra.flowra.ui.screens.expenses.ExpensesRoute
 import com.flowra.flowra.ui.screens.focus.StudyFocusRoute
 import com.flowra.flowra.ui.screens.home.HomeRoute
 import com.flowra.flowra.ui.screens.onboarding.OnboardingRoute
+import com.flowra.flowra.ui.webview.FlowraaWebShell
 import com.flowra.flowra.ui.screens.reports.ReportsRoute
 import com.flowra.flowra.ui.screens.settings.SettingsRoute
 import com.flowra.flowra.ui.screens.studylock.StudyLockRoute
@@ -88,6 +93,17 @@ fun FlowraaAppRoot(
         preset = preset,
         themeMode = settings.themeMode,
     ) {
+        var useComposeFallback by remember { mutableStateOf(false) }
+
+        if (!useComposeFallback) {
+            FlowraaWebShell(
+                pendingDeepLinkRoute = pendingDeepLinkRoute,
+                onDeepLinkConsumed = onDeepLinkConsumed,
+                onUnsupportedFallback = { useComposeFallback = true },
+            )
+            return@FlowraaTheme
+        }
+
         val navController = rememberNavController()
         val startDestination = if (settings.isOnboardingComplete) {
             FlowraaRoutes.MAIN

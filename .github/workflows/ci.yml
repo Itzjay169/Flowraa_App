@@ -109,6 +109,17 @@ jobs:
       - name: Make Gradle Wrapper Executable
         run: chmod +x gradlew
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: web-ui/package-lock.json
+
+      - name: Build Bundled Web UI Assets
+        working-directory: web-ui
+        run: npm ci && npm run build
+
       - name: Run Android Lint
         run: ./gradlew lintDebug --no-daemon
 
@@ -135,6 +146,17 @@ jobs:
 
       - name: Make Gradle Wrapper Executable
         run: chmod +x gradlew
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: web-ui/package-lock.json
+
+      - name: Build Bundled Web UI Assets
+        working-directory: web-ui
+        run: npm ci && npm run build
 
       - name: Restore Signing Key (if secrets configured)
         shell: bash

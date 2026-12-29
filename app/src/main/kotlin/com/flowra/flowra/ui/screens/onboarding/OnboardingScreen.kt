@@ -417,7 +417,7 @@ fun QuickSetupSheetContent(
             value = state.userName,
             onValueChange = onUserNameChange,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("e.g. Alex") },
+            placeholder = { Text("e.g. Jay") },
             leadingIcon = {
                 Icon(imageVector = Icons.Rounded.Person, contentDescription = null)
             },

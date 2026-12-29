@@ -152,7 +152,13 @@ class StudyLockRepository @Inject constructor(
     suspend fun stopStudyLock(endedEarly: Boolean = true, completed: Boolean = false) {
         val elapsedSec = StudyLockManager.getElapsedTimeSeconds()
         val blockedAttempts = StudyLockManager.blockedAttemptsCount
-        StudyLockManager.stopLock(context, endedEarly = endedEarly, completed = completed)
+        // Skip duplicate async DB write in StudyLockManager so finalization runs once cleanly here.
+        StudyLockManager.stopLock(
+            context,
+            endedEarly = endedEarly,
+            completed = completed,
+            persistInManager = false,
+        )
         finalizeLatestActiveSession(
             status = when {
                 completed -> AppConstants.LOCK_STATUS_COMPLETED
@@ -340,6 +346,33 @@ class StudyLockRepository @Inject constructor(
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         launchSafely(intent)
+    }
+
+    private val iconCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    fun getAppIconDataUri(packageName: String): String? {
+        iconCache[packageName]?.let { return it.ifEmpty { null } }
+        val encoded = runCatching {
+            val drawable = context.packageManager.getApplicationIcon(packageName)
+            val sizePx = 72
+            val bmp = android.graphics.Bitmap.createBitmap(
+                sizePx,
+                sizePx,
+                android.graphics.Bitmap.Config.ARGB_8888,
+            )
+            val canvas = android.graphics.Canvas(bmp)
+            drawable.setBounds(0, 0, sizePx, sizePx)
+            drawable.draw(canvas)
+            val stream = java.io.ByteArrayOutputStream()
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 85, stream)
+            bmp.recycle()
+            "data:image/png;base64," + android.util.Base64.encodeToString(
+                stream.toByteArray(),
+                android.util.Base64.NO_WRAP,
+            )
+        }.getOrDefault("")
+        iconCache[packageName] = encoded
+        return encoded.ifEmpty { null }
     }
 
     suspend fun getInstalledLaunchableApps(): List<InstalledAppInfo> = withContext(Dispatchers.IO) {

@@ -106,11 +106,15 @@ class StudyLockService : Service() {
 
             while (usageEvents.hasNextEvent()) {
                 usageEvents.getNextEvent(event)
-                if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED ||
-                    event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND
-                ) {
+                val isForeground = event.eventType == UsageEvents.Event.ACTIVITY_RESUMED ||
+                    (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                        @Suppress("DEPRECATION")
+                        (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND))
+                if (isForeground) {
                     currentPackage = event.packageName
-                    lastSeenEventTime = event.timeStamp
+                    if (event.timeStamp > lastSeenEventTime) {
+                        lastSeenEventTime = event.timeStamp
+                    }
                 }
             }
 
@@ -129,13 +133,17 @@ class StudyLockService : Service() {
     }
 
     private fun launchOverlayActivity() {
-        val overlayIntent = Intent(this, StudyLockOverlayActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        runCatching {
+            val overlayIntent = Intent(this, StudyLockOverlayActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            }
+            startActivity(overlayIntent)
+        }.onFailure { err ->
+            Log.e(TAG, "Failed launching StudyLockOverlayActivity: ${err.message}")
         }
-        startActivity(overlayIntent)
     }
 
     private fun onSessionTimerCompleted() {

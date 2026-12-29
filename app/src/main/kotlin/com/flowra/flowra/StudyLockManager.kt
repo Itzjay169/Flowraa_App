@@ -76,19 +76,21 @@ object StudyLockManager {
 
     // Never blocked, even if listed: system screens (the user must always be able to
     // turn Flowraa off or uninstall it), phone calls and UPI payment apps.
-    private val neverBlocked = mutableSetOf(
-        "com.android.settings",
-        "com.android.systemui",
-        "com.android.packageinstaller",
-        "com.google.android.packageinstaller",
-        "com.android.permissioncontroller",
-        "com.google.android.permissioncontroller",
-        "com.android.dialer",
-        "com.google.android.dialer",
-        "com.google.android.apps.nbu.paisa.user", // Google Pay
-        "com.phonepe.app",
-        "net.one97.paytm",
-        "in.org.npci.upiapp", // BHIM
+    private val neverBlocked: MutableSet<String> = java.util.Collections.synchronizedSet(
+        mutableSetOf(
+            "com.android.settings",
+            "com.android.systemui",
+            "com.android.packageinstaller",
+            "com.google.android.packageinstaller",
+            "com.android.permissioncontroller",
+            "com.google.android.permissioncontroller",
+            "com.android.dialer",
+            "com.google.android.dialer",
+            "com.google.android.apps.nbu.paisa.user", // Google Pay
+            "com.phonepe.app",
+            "net.one97.paytm",
+            "in.org.npci.upiapp", // BHIM
+        ),
     )
 
     fun isNeverBlocked(packageName: String): Boolean = packageName in neverBlocked
@@ -159,7 +161,12 @@ object StudyLockManager {
         emitStateChanged()
     }
 
-    fun stopLock(context: Context, endedEarly: Boolean = false, completed: Boolean = false) {
+    fun stopLock(
+        context: Context,
+        endedEarly: Boolean = false,
+        completed: Boolean = false,
+        persistInManager: Boolean = true,
+    ) {
         if (!isLockActive) return
 
         val elapsedSec = getElapsedTimeSeconds()
@@ -181,13 +188,14 @@ object StudyLockManager {
         clearState(context)
         emitStateChanged()
 
-        val statusStr = when {
-            completed -> AppConstants.LOCK_STATUS_COMPLETED
-            endedEarly -> AppConstants.LOCK_STATUS_ENDED_EARLY
-            else -> AppConstants.LOCK_STATUS_ENDED_EARLY
+        if (persistInManager) {
+            val statusStr = when {
+                completed -> AppConstants.LOCK_STATUS_COMPLETED
+                endedEarly -> AppConstants.LOCK_STATUS_ENDED_EARLY
+                else -> AppConstants.LOCK_STATUS_ENDED_EARLY
+            }
+            persistSessionFinalization(context.applicationContext, statusStr, elapsedSec, finalAttempts)
         }
-
-        persistSessionFinalization(context.applicationContext, statusStr, elapsedSec, finalAttempts)
 
         val broadcast = Intent("${context.packageName}.STUDY_LOCK_STATE_CHANGED").apply {
             putExtra("status", if (completed) "completed" else if (endedEarly) "ended_early" else "stopped")
